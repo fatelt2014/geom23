@@ -21,8 +21,7 @@
 Thumbs.db
 .DS_Store
 # AI 代理临时文件（截图 / 日志，用完即删）
-/temporary_files/*
-!/temporary_files/.gitkeep
+/temporary_files/
 
 # 打包产物（release/ 由 cargo build --release 生成）
 /release/
@@ -47,3 +46,5 @@ geom23_cache/
 # AI 工具元数据
 .workbuddy/
 .workbuddy-ai/
+# 本地 AI 作业规则，不对外
+00_doc/00_必读/05_AI代理规则契约.md
