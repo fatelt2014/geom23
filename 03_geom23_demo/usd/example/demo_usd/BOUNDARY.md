@@ -4,7 +4,9 @@
 > **用一个能跑、能看、能导入导出的最小场景把 USD 规范讲清楚**：
 > 一份 `Stage`（两个 `Mesh` + 两份贴图 `UsdPreviewSurface` + 一台 `Camera` + 一套 `RenderSettings`）
 > → 求值成 `DrawItem` → 拼 `Plan` → `01_renderer` 内置视口出图 → 一块性能读数卡 → 「导入导出面板」→
-> 导出成一份能读、能看、Blender 能开的 `.usda`，也能把同一份 `.usda` 读回来重建场景。
+> 导出成一份能读、能看、Blender 能开的 `.usda`，也能把同一份 `.usda` 读回来重建场景；
+> 同一扇面板上另有三对格式（FBX / glTF 2.0 / OBJ）的导入导出——八颗按钮，编解码全在
+> `geom23_3d::loader` 与 `geom23_usd_io`，本目录只做「舞台 ↔ `RawMesh`」的转接。
 > 一句话判据：**场景真值只有一份 USD `Stage`；除它以外的每一样东西（网格、贴图、材质、灯、机位、天空）
 > 都只能在它或它对应的段里，不许在本目录里另写第二份。**
 
@@ -14,7 +16,7 @@
 |---|---|---|
 | `main.rs` | 入口 | 一行 `run()`，没有逻辑 |
 | `mod.rs` | **本案例的场景** `DemoScene` | USD `Stage` 的搭建（`build_stage`）、`Stage` → 网格 / 贴图 / 材质派生（`render_mesh` / `render_texture` / `render_material`）、`items()` / `camera()` / `lights()` / `sky()` / `plan()`、相机位姿写回文档（`sync_document`）、`export_usda` / `import_usda`、导入时按资产路径回磁盘补贴图像素（`load_texture_for`）、`ImportReport`、测试 |
-| `io_panel.rs` | **面板数据 + 落地**「导入导出面板」 | `BUTTONS`（八颗：四格式 × 导入 / 导出）、`spec(note) -> PanelSpec`（转手 `demo_ui::io`：标题 / 两列网格 / 「提示信息」组）、`apply(scene, acts, size, owner, pick) -> Option<String>`（点了哪颗 → 弹系统文件夹框 → 真读写盘）、`export` / `import`（给定路径的纯落地）、`export_via_picker` / `import_via_picker`（弹框 + 落地，面板按钮与 `S` / `I` 键共用）、7 个测试。**不写坐标、不画像素、不写格式语法** |
+| `io_panel.rs` | **面板数据 + 落地**「导入导出面板」 | `BUTTONS`（八颗：四格式 × 导入 / 导出）、`spec(note) -> PanelSpec`（转手 `demo_ui::io`：标题 / 两列网格 / 「提示信息」组）、`apply(scene, acts, size, owner, pick) -> Option<String>`（点了哪颗 → 弹系统文件夹框 → 真读写盘）、`export` / `import`（给定路径的纯落地）、`export_via_picker` / `import_via_picker`（弹框 + 落地，面板按钮与 `S` / `I` 键共用）、7 个测试（八颗版式 / 四颗导出全写盘 / USD 往返 / 空目录说明扩展名 / 取消 / 外来键 / 键与按钮同一入口）。**不写坐标、不画像素、不写格式语法** |
 | `formats.rs` | **舞台 ↔ `RawMesh` 的转接** | `ORDER` / `label` / `exts` / `filename` / `newest`（格式与落盘名）、`DemoScene::{export_model, import_model}`、`stage_to_raw_mesh` / `stage_from_raw`（求值 → 顶点表；一段一 `part`，材质同 ID 复用）、`raw_material` / `material_asset` 等纯函数，4 个测试。**格式语法一个字都不在这里**（走 `geom23_3d::loader` 与 `geom23_usd_io`） |
 | `shell.rs` | **壳** `UsdCase` + `run()` | 窗口尺寸（**先 `resize` 再 `pump`**）、指针 → `Rig`、`Plan` 拼装（调用）、上屏、读数卡的 `Snapshot`、`Overlay` 会话与面板贴层（`ui()`）、启动时导出一次 `.usda` |
 | `keys.rs` | **按键表** `apply(input, scene, view, switch, panel, owner, size) -> Option<String>` | 键 → 入口的映射（R 复位 / T 切显示模式 / P 打印相机参数 / S 导出（弹框选目录）/ I 导入（弹框选目录里最新的 `.usda`）/ Tab 收起 / 展开面板 / 1 2 3 换执行链）；S / I 与面板按钮调**同一个** `io_panel::export_via_picker` / `import_via_picker` |
@@ -113,7 +115,7 @@
     「点按钮 / 按下 `S`·`I`」的那一帧调一次，父窗口句柄从 `frame.native_handle()` 取（对话框要跟着
     本窗口最小化）。取消 → `None` → 状态行「已取消（没有选文件夹）」，场景与磁盘一个字节都不动。
     **同一目录里多份 `.usda`**：导入取**最新**的那份（按修改时间，同时间按名字），不问用户——系统弹窗
-    选的是文件夹，一个目录里通常就一份导出的 `.usda`（`io_panel::newest_usda`）。
+    选的是文件夹，一个目录里通常就一份导出的 `.usda`（`formats::newest`）。
     早先「目录框 + 子目录 / 文件下拉 + 转到 / 上一级 / 刷新 / 导入所选」那套**自绘浏览器已整扇删除**
     （`ui.rs` / `browse.rs` 不再存在），不再有第二份列目录实现。
 
@@ -178,7 +180,7 @@
 ## 四、验收（改动后逐条过）
 
 1. `cargo test --offline -p geom23-demo-usd --target-dir D:\g23_target` 全绿（当前 25 条：23 lib + 2 blender_load）；
-   `cargo test --offline -p geom23-demo-ui --target-dir D:\g23_target` 全绿（当前 65 条，含 `Row::Select` 两条 + 组合一条）；
+   `cargo test --offline -p geom23-demo-ui --target-dir D:\g23_target` 全绿（当前 66 条，含 `Row::Select` 两条 + 组合一条）；
    `cargo test --offline -p geom23-demo-light --target-dir D:\g23_target` 全绿（当前 131 条，含 `sky::tests` 2 条）。
 2. `main.rs` 只有一行；案例目录里没有 `lib.rs`；`shell.rs` 里 `match Event` 为 0、`Key::` 为 0、`frame.rect(` / `frame.text(` 为 0；
    `Overlay::new` 在壳里恰好 1 次（读数卡的 `Overlay` 在 `demo_perf::Card` 里，不在案例里）。

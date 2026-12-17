@@ -30,4 +30,20 @@ Thumbs.db
 # 本地工具与临时目录（外部工具如 Blender 便携版、测试中间产物）
 /_tools/
 /_tmp/
+# 各级 _tmp/ 运行期产物（注意：上面 /_tmp/ 只匹配根目录）
+_tmp/
 
+
+# 三方依赖实物（cargo vendor 产物，79 包 / 46.5MB）
+/vendor/
+
+# PSO 缓存（派生数据，程序自建，删了自重建）
+geom23_cache/
+/05_geom23_cache/
+
+# 日志
+*.log
+
+# AI 工具元数据
+.workbuddy/
+.workbuddy-ai/

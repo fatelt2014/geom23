@@ -20,6 +20,7 @@
 - **要复用**：先在最后一节按路径或关键词找文件，命中 ✅ 就直接用 SDK / Toolkit 里的东西，不在上层重写（见 `05_AI代理规则契约.md`）。
 - **命中 ✗（骨架）**：说明没有这个能力。按 `03` 号契约先上报——缺哪个 crate / 模块、期望签名、落在哪层，等确认再动手，不许写临时代码顶上。
 - **要排期**：`◐` 的成本在封装（实现齐、接口没抽）；`✗` 的成本在算法（真缺东西）。两类不能混着排。
+- **渲染器集合**（2026-12-17）：全仓渲染器只有 `00_必读/03` §29 表的四条出图路径——内置视口 · CPU 软光栅（A）/ Vulkan（B）/ GLES（C）+ 光线追踪（D）。`03_geom23_demo/01_renderer/raster`（`geom23_render_raster`，阴影贴图 / 光照贴图）是内置视口系的**内部件**，不列成本清单的一门、也不算一台渲染器（案例不许拿它出图，见 `03` §29.8）。
 
 ---
 
@@ -3744,6 +3745,7 @@
 
 # 收编记录
 
+- **2026-12-17**　渲染器集合收口：本清单**不再把 `03_geom23_demo/01_renderer/raster`（`ID = geom23_render_raster`，阴影贴图 / 光照贴图 / 无阴影三个大类）列成一台渲染器**。全仓渲染器 = `00_必读/03` §29 表的 A/B/C/D 四条出图路径；`raster` 判为内置视口系（A）的内部件（出图方式与 A 相同、差别只在阴影覆盖层是烘还是算），留在 `01_renderer` 里给 `tools/render_case` 材质球阵与自检用，案例不许拿它出图（`03` §29.8）。
 - **2026-12-15 20:10**　`demo_model_io` 候选区收编：`01_geom23_sdk/core/src/codec/`（base64 / DEFLATE·zlib）、`02_geom23_toolkit/3D/src/loader/`（`obj` / `gltf` / `fbx` 读写 + `RawMesh` 中立层 + `detect/import/export`）→ B2 `ImportMesh`；候选区 `sdk/`、`toolkit/` 与暂存副本已删除，案例侧只留 `io::Format` 展示名、示例几何与往返报告。
 - **2026-12-15 20:14**　`demo_render`（今 `03_geom23_demo/01_renderer` / crate `geom23-pipeline`）V2 候选区收编：`01_geom23_sdk/render/src/material/`（程序化贴图 `Image / TextureSet / MaterialKind`）、`01_geom23_sdk/render/src/mesh/`（`MeshData` 球体生成 + GM2M 编解码）、`01_geom23_sdk/gpu/src/shader/spirv.py`（生成期类型自检增强）、`02_geom23_toolkit/3D/src/render/raytrace/{geometry,material,light,scene,integrator,accum,denoise,gpu_v2}.rs` + `shaders/{gen_v2.py,raytrace_v2.spv}` → A4 / A5 / A8 / A9；候选区 `sdk/`、`toolkit/` 与暂存副本已删除，案例侧只留 `plugin.rs`、`assets.rs`。
 - **2026-12-15 20:16**　清单同步：A4 `Eval*` / `Compute*` 六条按 `brdf.rs` 实际实现改 `◐`；A9 `CreateDenoiser` / `Denoise` 按 `denoise.rs` 改 `◐`；A5 `CreatePathTracingIntegrator` 已在 20:14 改 `◐`；统计同步重算。

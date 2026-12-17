@@ -514,16 +514,18 @@ impl Perf {
             gpu: view
                 .gpu
                 .as_ref()
-                .map(|g| g.utilization_text())
+                .map(|g| measured(g.utilization_text()))
                 .unwrap_or_else(|| UNMEASURED.into()),
             vram: view
                 .gpu
                 .as_ref()
                 // 遥测给的是 `OUR 187 MB` / `OUR N/A`（`OUR` 是「本进程」的口径标记）；
-                // 面板那一行已经写着「GPU使用内存」，前缀去掉才不重复。取不到就 `--`。
+                // 面板那一行已经写着「GPU使用内存」，前缀去掉才不重复。取不到就 `--`
+                // ——遥测自己的 `N/A` 也在 `measured` 里折成同一份字面。
                 .map(|g| {
                     let t = g.our_text();
-                    t.strip_prefix("OUR ").unwrap_or(&t).to_owned()
+                    let t = t.strip_prefix("OUR ").unwrap_or(&t);
+                    measured(t)
                 })
                 .unwrap_or_else(|| UNMEASURED.into()),
             ws: view
@@ -700,6 +702,18 @@ fn frame_rows(m: &Metrics, parts: Option<Parts>) -> Vec<String> {
 /// 冒充「真的是 0」（GPU 利用率取不到就是取不到，写 0% 是在骗人）。同一份字面也给
 /// 「其它」用，免得卡上出现 `N/A` / `—` / `--` 三种写法。
 const UNMEASURED: &str = "--";
+
+/// 遥测文字过一次「有没有数」的闸：空串 / `N/A` / `--` 一律折成 `UNMEASURED`。
+///
+/// 为什么要这一步：取不到数有两种来源——**没有** `gpu`（`None`）和**遥测自己**回了
+/// `OUR N/A`（`Some("N/A")`）。只处理前者，卡上就还是会出现 `N/A`，与 `--` 两套写法并存。
+fn measured(text: impl Into<String>) -> String {
+    let text = text.into();
+    match text.trim() {
+        "" | "N/A" | "--" => UNMEASURED.to_owned(),
+        _ => text,
+    }
+}
 
 /// 「其它」算不出来时的字面：用户 12-15 定稿——**不许消失，也不许印 0.0**。
 const OTHER_UNMEASURED: &str = "  其它：--";
@@ -945,6 +959,17 @@ mod tests {
             gpu_time_text(&RenderLoad::default()),
             "--"
         );
+    }
+
+    /// 遥测自己回的 `N/A` 也要折成 `--`：卡上只准有一种「没有数」的写法。
+    #[test]
+    fn telemetry_na_folds_into_the_same_dash() {
+        assert_eq!(measured("N/A"), "--");
+        assert_eq!(measured(" N/A "), "--");
+        assert_eq!(measured(""), "--");
+        assert_eq!(measured("--"), "--");
+        assert_eq!(measured("187 MB"), "187 MB");
+        assert_eq!(measured("21.3%"), "21.3%");
     }
 
     /// 案例自有读数**并进第四组**（参考稿「数据：值」那一行），不另起第五组。

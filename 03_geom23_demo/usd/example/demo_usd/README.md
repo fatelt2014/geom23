@@ -38,8 +38,8 @@ $env:GEOM23_FRAMES=2; .\release\geom23-demo-usd.exe
 - 键位：`R` 机位复位 · `T` 切显示模式（光照 / 纹理 / 线框）· `P` 打印相机参数 ·
   `S` 导出 `.usda`（弹框选目录）· `I` 导入（弹框选目录里最新的 `.usda`）· `Tab` 收起 / 展开面板 ·
   `1/2/3` 换执行链（CPU / Vulkan / GLES）。左键转、右键平移、滚轮缩放。
-- `S` / `I` 与面板上的 USD 那两颗调**同一个**落地函数（`io_panel::{export_via_picker, import_via_picker}`），
-  文案只有一份。
+- `S` / `I` 与面板上的 USD 那两颗（`io.export.usd` / `io.import.usd`）调**同一个**落地函数
+  （`io_panel::{export_via_picker, import_via_picker}`），文案只有一份。
 - **面板标题条点一下 = 收起整扇面板**（`demo_ui` 的既有交互）：收起后只剩屏幕底部一颗标签，
   按钮就都点不到了 —— 按 `Tab` 或点底部那颗标签就能展开。
 
