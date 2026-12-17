@@ -2907,4 +2907,109 @@ mod tests {
             &self.depth
         }
     }
+
+    /// 顶点带线性色（`lin`）的同形三角形：几何与
+    /// [`perspective_correct_color_interpolation_uses_attr_over_w`] 一致（λ = 1/6、5/12、5/12）。
+    fn linear_tri(la: f32, lb: f32, lc: f32) -> [ScreenVertex; 3] {
+        let mut verts = [
+            clip_vert(0.0, 0.0, 0.5, 1.0, BLACK),
+            clip_vert(6.0, 0.0, 0.5, 1.0, BLACK),
+            clip_vert(0.0, 6.0, 0.5, 1.0, BLACK),
+        ];
+        for (v, l) in verts.iter_mut().zip([la, lb, lc]) {
+            v.lin = Some([l, 0.0, 0.0]);
+            v.color = ScreenVertex::encode_linear([l, 0.0, 0.0]);
+        }
+        verts
+    }
+
+    /// 插值域：线性色必须**先插值、后编码**。
+    ///
+    /// 同一像素上两种做法差得很远——本例 λ 下线性插值给 0.8333 → 编码 235，
+    /// 而「先编码再插值」给 `255 × (5/12 + 5/12) = 212`。GPU 侧（`scene.vert` 输出线性
+    /// `v_color`、`scene.frag` 逐像素编码）就是前者；差 23 级正是球面高光区那段偏差的来源
+    /// （`00_doc/00_必读/09_问题清单.md`「球面内部着色差」）。
+    #[test]
+    fn linear_vertex_color_is_interpolated_before_encoding() {
+        let mut r = SoftRenderer::new(16, 16);
+        r.set_cull(Cull::None);
+        r.begin_frame(BLACK);
+        let [a, b, c] = linear_tri(0.0, 1.0, 1.0);
+        r.draw_triangle(a, b, c);
+
+        let px = r.target().pixel(2, 2).expect("像素 (2,2) 应在三角形内");
+        let red = ((px >> 16) & 0xFF) as f32;
+        let expect = geom23_core::math::color::linear_to_srgb8(10.0 / 12.0) as f32;
+        assert!(
+            (red - expect).abs() <= 1.0,
+            "线性插值后编码应≈{expect}（= encode(0.8333)），实际 {red}"
+        );
+        assert!(
+            (red - 212.0).abs() > 8.0,
+            "若≈212 说明又回到「先编 sRGB 再插值」，实际 {red}"
+        );
+    }
+
+    /// 顶点阶段的 HDR 值**不许**被夹到 1.0：镜面峰值可以 > 1，夹取只能发生在像素阶段编码时。
+    ///
+    /// 本例线性插值给 3.33（→ 255），「顶点先夹再插值」只能给 `255 × 10/12 = 212`。
+    #[test]
+    fn hdr_vertex_color_is_not_clamped_at_the_vertex_stage() {
+        let mut r = SoftRenderer::new(16, 16);
+        r.set_cull(Cull::None);
+        r.begin_frame(BLACK);
+        let [a, b, c] = linear_tri(0.0, 4.0, 4.0);
+        r.draw_triangle(a, b, c);
+
+        let px = r.target().pixel(2, 2).expect("像素 (2,2) 应在三角形内");
+        let red = ((px >> 16) & 0xFF) as f32;
+        assert_eq!(red, 255.0, "线性插值 3.33 编码后应是满值 255，实际 {red}");
+    }
+
+    /// 光照通路的顶点必须带着**线性**色离场（`lin` 有值、`color` 是它的编码），
+    /// 且低粗糙度金属的镜面峰值真的会 > 1 —— 这是上两条在真实网格上的证据。
+    #[test]
+    fn lit_mesh_vertices_carry_linear_color_and_keep_hdr() {
+        use crate::pipeline::SurfaceParams;
+        let positions = [[-0.6f32, -0.6, 0.5], [0.6, -0.6, 0.5], [0.0, 0.6, 0.5]];
+        let normals = [[0.0f32, 0.0, 1.0]; 3];
+        let indices = [0u32, 1, 2];
+        let mesh = MeshView::new(&positions, &normals, &indices);
+        let id = Mat4::IDENTITY;
+        // `LIGHT_INTENSITY_SCALE = 1/50_000`（§10）：强度给满才是 1.0 辐照度，
+        // 近镜面（α = 1e-3）单点才会把线性值推过 1。
+        let lights = [Light::Distant(crate::light::Distant::new(
+            Vec3::Z,
+            WHITE,
+            50_000.0,
+        ))];
+        let mirror = SurfaceParams {
+            metallic: 1.0,
+            roughness: 0.02,
+            ..Default::default()
+        };
+
+        let mut r = SoftRenderer::new(16, 16);
+        r.set_eye(Vec3::new(0.0, 0.0, 5.0));
+        r.begin_frame(BLACK);
+        r.draw_mesh_surface(&mesh, &id, &id, &lights, WHITE, mirror);
+
+        let mut hdr = 0;
+        for i in 0..3 {
+            let v = r.verts[i];
+            let lin = v.lin.unwrap_or_else(|| panic!("顶点 {i} 必须带线性色（lin）"));
+            assert_eq!(
+                v.color,
+                ScreenVertex::encode_linear(lin),
+                "顶点 {i} 的 8 位色必须是线性色的同一次编码"
+            );
+            if lin[0] > 1.0 {
+                hdr += 1;
+            }
+        }
+        assert!(
+            hdr > 0,
+            "近镜面金属的顶点线性值必须出现 > 1（证明顶点阶段没有夹取）"
+        );
+    }
 }

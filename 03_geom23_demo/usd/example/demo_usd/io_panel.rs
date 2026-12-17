@@ -1,71 +1,104 @@
 // USD 符合性待核：未过契约 §21 三闸
-//! 是什么：USD 案例的**导入导出面板**（版式只有 `demo_ui::io` 那一处）——两颗按钮，
-//!   点任何一颗都弹**操作系统的文件夹选择框**；以及这颗面板（和 `S` / `I` 键、启动那一份）
-//!   共用的落地函数：把舞台写成 `.usda`、把 `.usda` 读回舞台。
+//! 是什么：USD 案例的**导入导出面板**（版式只有 `demo_ui::io` 那一处）——八颗按钮，
+//!   四种格式 × 导入 / 导出；点任何一颗都弹**操作系统的文件夹选择框**。
+//!   以及这扇面板（和 `S` / `I` 键、启动那一份）共用的状态行文案。
 //!
 //! 参数和返回：
-//! - `spec(note) -> PanelSpec`：本帧面板内容；
+//! - `BUTTONS`：八颗（键 / 文案 / 是不是导入 / 格式），行序 = 设计稿 USD → FBX → glTF 2.0 → OBJ；
+//! - `spec(note) -> PanelSpec`：本帧面板内容（转手 `demo_ui::io`）；
 //! - `apply(scene, acts, size, owner, pick) -> Option<String>`：点了哪颗 → 选目录 → 真读写盘 → 一句状态行；
-//! - `export` / `import`：纯落地（给定路径），启动那份导出与测试也用它；
+//! - `export` / `import`：给定路径的落地 + 文案（启动那份导出、测试也用它）；
 //! - `export_via_picker` / `import_via_picker`：弹框 + 落地（按钮与 `S` / `I` 键共用）。
 //!
 //! 一般用法：壳 `shell.rs` 每帧 `spec` → `draw_panels` → `apply` 落地。
 //! 用在案例：`demo_usd`。
 //!
-//! ## 为什么只有两颗（不是设计稿那八颗）
+//! ## 八颗，四格式（用户 12-17 定：接这块面板就是四格式）
 //!
-//! 本案例的真值是 USD 舞台，读写能力只有 `.usda`（`DemoScene::export_usda` / `import_usda`）。
-//! 四格式（USD / FBX / glTF / OBJ）的导入导出属 **IO 段**（`03_geom23_demo/04_io`），
-//! 放到这里等于把那条链抄第二遍（「一处实现」）。所以这扇面板只摆它真能做到的两颗；
-//! 版式（两列、14.5 / 6 的间距、提示信息组）仍来自 `demo_ui::io`。
+//! 编解码全在 `geom23_3d::loader`（obj / glTF / FBX）与 `geom23_usd_io`（`.usda`），
+//! 「舞台 ↔ `RawMesh`」的转接只在 `formats.rs` 一份。本文件只做**按钮 → 格式 → 落地**的映射，
+//! 一个字节的格式语法都不写，也不画像素。
 //!
-//! ## 这里已经没有「自绘文件浏览器」了
+//! ## 不再有「自绘文件浏览器」
 //!
-//! 早先那套「目录输入框 + 子目录下拉 + 文件下拉 + 转到 / 上一级 / 刷新」的浏览器（老的
-//! `browse.rs`）和它那扇「USD 文档」面板已经**整扇删掉**：用户要的是点一下弹**系统的**
-//! 文件夹选择框，不是自己画一个。所以现在全案例只有一扇面板、一条选目录的路。
+//! 早先那套「目录输入框 + 子目录 / 文件两个下拉 + 转到 / 上一级 / 刷新」的浏览器（老的 `browse.rs`）
+//! 和它那扇「USD 文档」面板已经**整扇删掉**：要的是点一下弹**系统的**文件夹选择框，不是自己画一个。
 
 use std::path::{Path, PathBuf};
 
+use geom23_3d::loader::ModelFormat;
 use geom23_demo_ui::io as panel;
 use geom23_demo_ui::{Action, PanelSpec};
 use geom23_platform::window::NativeHandle;
 
-use super::DemoScene;
+use super::{formats, DemoScene};
 
-/// 「导入 USD」按钮的键。
-pub const K_IMPORT: &str = "io.import.usd";
-/// 「导出 USD」按钮的键。
-pub const K_EXPORT: &str = "io.export.usd";
-
-/// 两颗按钮：`(键, 文案)`，顺序 = 设计稿那一行的左右（左导入、右导出）。
-pub const BUTTONS: [(&str, &str); 2] = [(K_IMPORT, "导入USD"), (K_EXPORT, "导出USD")];
+/// 八颗按钮：`(键, 文案, 是不是导入, 格式)`。
+///
+/// **顺序 = 设计稿的行优先**：第一行 USD，第二行 FBX，第三行 glTF 2.0，第四行 OBJ；
+/// 左列恒导入、右列恒导出——照稿子摆，不按「先导出后导入」的习惯改。
+pub const BUTTONS: [(&str, &str, bool, ModelFormat); 8] = [
+    ("io.import.usd", "导入USD", true, ModelFormat::Usd),
+    ("io.export.usd", "导出USD", false, ModelFormat::Usd),
+    ("io.import.fbx", "导入FBX", true, ModelFormat::Fbx),
+    ("io.export.fbx", "导出FBX", false, ModelFormat::Fbx),
+    ("io.import.gltf", "导入glTF2.0", true, ModelFormat::Gltf),
+    ("io.export.gltf", "导出glTF2.0", false, ModelFormat::Gltf),
+    ("io.import.obj", "导入OBJ", true, ModelFormat::Obj),
+    ("io.export.obj", "导出OBJ", false, ModelFormat::Obj),
+];
 
 /// 导出到所选目录时的文件名（不含扩展名）。
 pub const FILE_STEM: &str = "geom23-demo-usd";
 
-/// 本帧面板内容：转手 `demo_ui::io`（标题 / 两列 / 间距 / 「提示信息」组全在那一处）。
+/// 本帧面板内容：八颗按钮 → `demo_ui::io::spec`（标题 / 两列 / 间距 / 「提示信息」组全在那一处）。
+///
+/// 摆上屏的**次序以 `formats::ORDER` 为准**（格式的次序只有那一份）：每行一格式、左导入右导出。
+/// `BUTTONS` 那张表照稿子写，但改 `ORDER` 就能整体换行序——不必两处各改一遍。
 pub fn spec(note: &str) -> PanelSpec {
-    panel::spec(&BUTTONS, note)
+    let rank = |format: ModelFormat| {
+        formats::ORDER
+            .iter()
+            .position(|f| *f == format)
+            .unwrap_or(usize::MAX)
+    };
+    let mut items: Vec<(&str, &str, usize)> = BUTTONS
+        .iter()
+        .map(|(key, label, import, format)| (*key, *label, rank(*format) * 2 + usize::from(!*import)))
+        .collect();
+    items.sort_by_key(|(_, _, at)| *at);
+    let labels: Vec<(&str, &str)> = items.iter().map(|(key, label, _)| (*key, *label)).collect();
+    panel::spec(&labels, note)
 }
 
-/// 把当前舞台写成 `.usda`（`path` 是完整文件路径）。返回一句状态行。
+/// 把舞台写成某种格式（`path` 是完整文件路径）。返回一句状态行。
 ///
-/// **唯一一份导出文案**：面板的「导出USD」、`S` 键、启动那份导出都从这里出字。
-pub fn export(scene: &mut DemoScene, size: (u32, u32), path: &Path) -> String {
-    match scene.export_usda(path, size) {
-        Ok(bytes) => format!("已导出：{bytes} 字节 → {}", path.display()),
-        Err(err) => format!("导出失败：{err}"),
+/// **唯一一份导出文案**：八颗「导出」按钮、`S` 键、启动那份导出都从这里出字。
+pub fn export(scene: &mut DemoScene, format: ModelFormat, size: (u32, u32), path: &Path) -> String {
+    match scene.export_model(format, path, size) {
+        Ok(bytes) => format!(
+            "已导出 {}：{bytes} 字节 → {}",
+            formats::label(format),
+            path.display()
+        ),
+        Err(err) => format!("导出 {} 失败：{err}", formats::label(format)),
     }
 }
 
-/// 把一份 `.usda` 读回舞台。返回一句状态行。
+/// 把一份模型读回舞台。返回一句状态行。
 ///
-/// **唯一一份导入文案**：面板的「导入USD」与 `I` 键都从这里出字。
-pub fn import(scene: &mut DemoScene, path: &Path) -> String {
-    match scene.import_usda(path) {
-        Ok(report) => format!("已导入：{}", report.summary()),
-        Err(err) => format!("导入失败：{err}"),
+/// **唯一一份导入文案**：八颗「导入」按钮与 `I` 键都从这里出字；场景自己记的备忘
+/// （例如「导入时未带入 N 张贴图」）附在后面，不让它只躺在日志里。
+pub fn import(scene: &mut DemoScene, format: ModelFormat, path: &Path) -> String {
+    match scene.import_model(path) {
+        Ok(report) => {
+            let note = scene
+                .resource_note()
+                .map(|n| format!("；{n}"))
+                .unwrap_or_default();
+            format!("已导入 {}：{}{note}", formats::label(format), report.summary())
+        }
+        Err(err) => format!("导入 {} 失败：{err}", formats::label(format)),
     }
 }
 
@@ -79,72 +112,52 @@ pub fn apply(
     owner: NativeHandle,
     pick: impl Fn(&str, NativeHandle) -> Option<PathBuf>,
 ) -> Option<String> {
-    match panel::pressed(acts)? {
-        K_IMPORT => Some(import_via_picker(scene, owner, pick)),
-        K_EXPORT => Some(export_via_picker(scene, size, owner, pick)),
-        // 别的面板的键：不归这扇管。
-        _ => None,
-    }
+    let key = panel::pressed(acts)?;
+    let (_, _, import, format) = BUTTONS.iter().find(|(k, _, _, _)| *k == key)?;
+    Some(if *import {
+        import_via_picker(scene, *format, owner, pick)
+    } else {
+        export_via_picker(scene, *format, size, owner, pick)
+    })
 }
 
-/// 弹「选文件夹」→ 把舞台导出到那个目录里的 `<文件名>.usda`。
+/// 弹「选文件夹」→ 把舞台导出到那个目录里的 `<文件名>.<扩展名>`。
 pub fn export_via_picker(
     scene: &mut DemoScene,
+    format: ModelFormat,
     size: (u32, u32),
     owner: NativeHandle,
     pick: impl Fn(&str, NativeHandle) -> Option<PathBuf>,
 ) -> String {
-    let Some(dir) = pick("选择 .usda 导出到哪个文件夹", owner) else {
+    let title = format!("选择 {} 导出到哪个文件夹", formats::label(format));
+    let Some(dir) = pick(&title, owner) else {
         // 取消就是取消：不报错、不动场景，只换一句状态行。
         return "已取消（没有选文件夹）".to_owned();
     };
-    let path = dir.join(format!("{FILE_STEM}.usda"));
-    export(scene, size, &path)
+    let path = dir.join(formats::filename(format, FILE_STEM));
+    export(scene, format, size, &path)
 }
 
-/// 弹「选文件夹」→ 把那个目录里最新的 `.usda` 读回舞台。
+/// 弹「选文件夹」→ 把那个目录里最新的该格式文件读回舞台。
 pub fn import_via_picker(
     scene: &mut DemoScene,
+    format: ModelFormat,
     owner: NativeHandle,
     pick: impl Fn(&str, NativeHandle) -> Option<PathBuf>,
 ) -> String {
-    let Some(dir) = pick("选择要导入 .usda 的文件夹", owner) else {
+    let title = format!("选择要导入 {} 的文件夹", formats::label(format));
+    let Some(dir) = pick(&title, owner) else {
         return "已取消（没有选文件夹）".to_owned();
     };
-    match newest_usda(&dir) {
-        Some(path) => import(scene, &path),
-        None => format!("{} 里没有 .usda 文件", dir.display()),
+    match formats::newest(&dir, format) {
+        Some(path) => import(scene, format, &path),
+        None => format!(
+            "{} 里没有 {} 文件（找 {}）",
+            dir.display(),
+            formats::label(format),
+            formats::exts(format).join(" / ")
+        ),
     }
-}
-
-/// 目录里**最新**的那份 `.usda`（按修改时间，时间相同按名字）：导入一次只吃一份。
-///
-/// 为什么不问用户选哪份：系统弹窗是「选文件夹」不是「选文件」，一个目录里通常就一份导出的
-/// `.usda`；真有多份时取最新的是最不容易错的那条默认。
-fn newest_usda(dir: &Path) -> Option<PathBuf> {
-    let mut best: Option<(std::time::SystemTime, PathBuf)> = None;
-    for entry in std::fs::read_dir(dir).ok()? {
-        let path = entry.ok()?.path();
-        let is_usda = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(|e| e.eq_ignore_ascii_case("usda"));
-        if !path.is_file() || !is_usda {
-            continue;
-        }
-        let stamp = path
-            .metadata()
-            .and_then(|m| m.modified())
-            .unwrap_or(std::time::UNIX_EPOCH);
-        let newer = match &best {
-            Some((t, p)) => stamp > *t || (stamp == *t && path > *p),
-            None => true,
-        };
-        if newer {
-            best = Some((stamp, path));
-        }
-    }
-    best.map(|(_, p)| p)
 }
 
 #[cfg(test)]
@@ -181,9 +194,9 @@ mod tests {
         }]
     }
 
-    /// 面板摆的是两颗：左「导入USD」、右「导出USD」，版式仍是 `demo_ui::io` 的两列网格。
+    /// 面板摆的是八颗：2 列 × 4 行，行序 USD → FBX → glTF 2.0 → OBJ，左导入右导出。
     #[test]
-    fn the_panel_is_two_buttons_in_the_shared_grid_layout() {
+    fn the_panel_is_eight_buttons_in_the_shared_grid_layout() {
         use geom23_demo_ui::Row;
         let spec = spec("就绪");
         assert_eq!(spec.title, panel::TITLE);
@@ -191,74 +204,94 @@ mod tests {
             panic!("第一行是按钮网格");
         };
         assert_eq!(*cols, panel::COLUMNS);
-        assert_eq!(items.len(), 2);
-        assert_eq!(items[0].label, "导入USD");
-        assert_eq!(items[1].label, "导出USD");
+        assert_eq!(items.len(), 8, "四格式 × 导入 / 导出");
+        let labels: Vec<&str> = items.iter().map(|i| i.label.as_str()).collect();
+        assert_eq!(
+            labels,
+            vec![
+                "导入USD", "导出USD", "导入FBX", "导出FBX", "导入glTF2.0", "导出glTF2.0", "导入OBJ",
+                "导出OBJ"
+            ]
+        );
         assert_eq!(spec.sections[1].title, panel::HINT_TITLE, "提示信息组照在");
+
+        // 行序不在这张表里另说一遍：`BUTTONS` 必须与 `formats::ORDER` 同序，且每行左导入右导出。
+        let order: Vec<ModelFormat> = BUTTONS.chunks(2).map(|pair| pair[0].3).collect();
+        assert_eq!(order, formats::ORDER.to_vec(), "行序 = formats::ORDER");
+        for pair in BUTTONS.chunks(2) {
+            assert!(pair[0].2 && !pair[1].2, "{} 那一行要左导入右导出", pair[0].1);
+        }
     }
 
-    /// 点「导出USD」→ 选目录 → 真写出一份 `.usda`。
+    /// 八颗按钮各自真写盘：`.usda` / `.fbx` / `.gltf` / `.obj` 都落在所选目录里。
     #[test]
-    fn exporting_writes_a_usda_into_the_chosen_folder() {
-        let dir = scratch("export");
+    fn every_export_button_writes_its_file() {
+        let dir = scratch("export_all");
         let mut scene = DemoScene::new();
-        let msg = apply(
-            &mut scene,
-            &click(K_EXPORT),
-            (640, 360),
-            NativeHandle::None,
-            |_, _| Some(dir.clone()),
-        )
-        .expect("导出要产生状态行");
-        assert!(msg.starts_with("已导出："), "{msg}");
-        assert!(dir.join(format!("{FILE_STEM}.usda")).is_file());
+        for (key, msg, import, format) in BUTTONS {
+            if import {
+                continue;
+            }
+            let text = apply(
+                &mut scene,
+                &click(key),
+                (640, 360),
+                NativeHandle::None,
+                |_, _| Some(dir.clone()),
+            )
+            .unwrap_or_else(|| panic!("{msg} 要产生状态行"));
+            assert!(text.starts_with("已导出"), "{msg} → {text}");
+            let path = dir.join(formats::filename(format, FILE_STEM));
+            assert!(path.is_file(), "{msg} 没写盘：{}", path.display());
+        }
         cleanup(&dir);
     }
 
-    /// 点「导入USD」→ 选目录 → 把里面最新的 `.usda` 读回场景。
+    /// 导出 USD 再导入 USD：三角形数对得上（八颗里的第一行最常用，单独钉一遍）。
     #[test]
-    fn importing_reads_the_newest_usda_in_the_chosen_folder() {
-        let dir = scratch("import");
+    fn usd_round_trips_through_the_buttons() {
+        let dir = scratch("usd_round");
         let mut scene = DemoScene::new();
         let before = scene.total_triangles();
         apply(
             &mut scene,
-            &click(K_EXPORT),
+            &click("io.export.usd"),
             (640, 360),
             NativeHandle::None,
             |_, _| Some(dir.clone()),
         )
-        .expect("先导出");
+        .expect("导出");
 
         let mut fresh = DemoScene::new();
-        let msg = apply(
+        let text = apply(
             &mut fresh,
-            &click(K_IMPORT),
+            &click("io.import.usd"),
             (640, 360),
             NativeHandle::None,
             |_, _| Some(dir.clone()),
         )
-        .expect("导入要产生状态行");
-        assert!(msg.starts_with("已导入："), "{msg}");
-        assert_eq!(fresh.total_triangles(), before, "读回来的三角形数要对得上");
+        .expect("导入");
+        assert!(text.starts_with("已导入"), "{text}");
+        assert_eq!(fresh.total_triangles(), before);
         cleanup(&dir);
     }
 
-    /// 目录里没有 `.usda`：说清楚，不动场景。
+    /// 目录里没有该格式的文件：说清「找哪些扩展名」，不动场景。
     #[test]
-    fn importing_an_empty_folder_says_so() {
+    fn importing_an_empty_folder_says_which_extensions_it_looked_for() {
         let dir = scratch("empty");
         let mut scene = DemoScene::new();
         let before = scene.model_count();
-        let msg = apply(
+        let text = apply(
             &mut scene,
-            &click(K_IMPORT),
+            &click("io.import.obj"),
             (640, 360),
             NativeHandle::None,
             |_, _| Some(dir.clone()),
         )
         .expect("要产生状态行");
-        assert!(msg.contains("没有 .usda"), "{msg}");
+        assert!(text.contains("没有 OBJ 文件"), "{text}");
+        assert!(text.contains("obj"), "要写明找的是哪些扩展名：{text}");
         assert_eq!(scene.model_count(), before);
         cleanup(&dir);
     }
@@ -268,15 +301,15 @@ mod tests {
     fn cancelling_changes_nothing() {
         let mut scene = DemoScene::new();
         let before = scene.model_count();
-        let msg = apply(
+        let text = apply(
             &mut scene,
-            &click(K_EXPORT),
+            &click("io.export.fbx"),
             (640, 360),
             NativeHandle::None,
             |_, _| None,
         )
         .expect("取消也要有状态行");
-        assert!(msg.contains("已取消"), "{msg}");
+        assert!(text.contains("已取消"), "{text}");
         assert_eq!(scene.model_count(), before);
     }
 
@@ -294,15 +327,15 @@ mod tests {
         assert_eq!(got, None);
     }
 
-    /// `S` / `I` 键与按钮走同一对入口：给定路径的导入导出各出一句状态行。
+    /// 给定路径的导入导出各出一句状态行（`S` / `I` 键与按钮走同一对入口）。
     #[test]
     fn export_and_import_are_the_same_landing_for_keys_and_buttons() {
         let dir = scratch("keys");
         let path = dir.join("keys.usda");
         let mut scene = DemoScene::new();
         let before = scene.total_triangles();
-        assert!(export(&mut scene, (640, 360), &path).starts_with("已导出："));
-        assert!(import(&mut scene, &path).starts_with("已导入："));
+        assert!(export(&mut scene, ModelFormat::Usd, (640, 360), &path).starts_with("已导出"));
+        assert!(import(&mut scene, ModelFormat::Usd, &path).starts_with("已导入"));
         assert_eq!(scene.total_triangles(), before);
         cleanup(&dir);
     }

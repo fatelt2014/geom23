@@ -46,6 +46,7 @@
 //! - `04_io`（模型读写）：贴图解码走 toolkit 的 `image::decode`，USD 文档读写走 `geom23_usd_io`。
 //! - `02_post`（后期链）：画到内置视口就上屏，不叠 AA / 曝光 / 色调。
 
+mod formats;
 mod io_panel;
 mod keys;
 mod shell;
@@ -563,8 +564,36 @@ impl DemoScene {
     pub fn import_usda(&mut self, path: &Path) -> Result<ImportReport, String> {
         let loaded = geom23_usd_io::file::load(path, &Limits::DEFAULT)
             .map_err(|e| format!("读 {} 失败：{e}", path.display()))?;
-        let stage = loaded.stage;
+        let mut stage = loaded.stage;
 
+        // 贴图资产**就地补像素**：`.usda` 只记路径、不带像素（§8.4.2），`usda::import` 造出来的是
+        // 0×0 空图，直接用会得到一张 1×1 纯黑图（立方体和小球一起变黑）。
+        for (i, asset) in stage.textures.iter_mut().enumerate() {
+            if asset.image.width == 0 || asset.image.height == 0 {
+                match load_texture_for(path, asset.path.as_str()) {
+                    Some(image) => asset.image = image,
+                    None => {
+                        // 补不上（文件不在旁边）：放一张 1×1 **白**占位 —— 下标必须占住，
+                        // 而白色至少不像「贴图丢了变黑块」。整次导入**不失败**：一份文档里
+                        // 缺一张图，不该把整份文档都丢掉。
+                        let _ = i;
+                        asset.image = ImageRef::new(1, 1, vec![255, 255, 255, 255]);
+                    }
+                }
+            }
+        }
+
+        // 校验 + 派生 + 换进 `self`：与「obj / glTF / FBX 装进舞台」走同一处（`adopt_stage`）。
+        self.adopt_stage(stage)
+    }
+
+    /// 接管一份舞台：校验 → 按**与建场景同一条派生路**重建三份缓存 → 全部成立才换进 `self`。
+    ///
+    /// **唯一一份「舞台 → 运行态」**：`.usda` 读回来的、obj / glTF / FBX 装配出来的，都从这里进场景。
+    ///
+    /// **先建后换**：任何一步不成立（未过校验 / 非拓扑序 / 网格或贴图坏）都返回 `Err`，
+    /// 旧场景一个字段都不动——导入失败不许把正在看的画面弄没。
+    pub(crate) fn adopt_stage(&mut self, stage: Stage) -> Result<ImportReport, String> {
         let mut diags = Diagnostics::default();
         if !stage.validate(&mut diags) {
             let first = diags
@@ -580,29 +609,9 @@ impl DemoScene {
             return Err("节点表不是拓扑序（parent < self）".to_owned());
         }
 
-        // 派生缓存先建到局部变量里：全部成立才换进 `self`。
-        let meshes: Vec<Mesh> = stage.meshes.iter().map(geom23_3d::render::assemble::mesh_of).collect();
-        let materials: Vec<Material> = stage.materials.iter().map(|a| Material::from_surface(a.surface.clone(), 0.0)).collect();
         // 贴图池**与 `stage.textures` 严格同下标**（`TextureId` 按下标索引）：少一个就全错位。
         let mut textures: Vec<TextureImage> = Vec::with_capacity(stage.textures.len());
-        // 贴图资产**就地补像素**：`stage.textures[i].image` 也要补上，否则舞台里的图与
-        // 渲染用的图对不上（导出再导入时又变回空图）。
-        let mut stage = stage;
-        for (i, asset) in stage.textures.iter_mut().enumerate() {
-            // ⚠⚠ 贴图像素：**`.usda` 只记路径、不带像素**（§8.4.2），所以导入时必须按资产路径
-            // ⚠⚠ 回磁盘补一遍。`usda::import` 造出来的是 0×0 空图，直接用会得到一张 1×1 纯黑图
-            // ⚠⚠ （立方体和小球一起变黑）。
-            if asset.image.width == 0 || asset.image.height == 0 {
-                match load_texture_for(path, asset.path.as_str()) {
-                    Some(image) => asset.image = image,
-                    None => {
-                        // 补不上（文件不在旁边）：放一张 1×1 **白**占位 —— 下标必须占住，
-                        // 而白色至少不像「贴图丢了变黑块」。整次导入**不失败**：一份文档里
-                        // 缺一张图，不该把整份文档都丢掉。
-                        asset.image = ImageRef::new(1, 1, vec![255, 255, 255, 255]);
-                    }
-                }
-            }
+        for (i, asset) in stage.textures.iter().enumerate() {
             if !asset.image.is_valid() {
                 return Err(format!(
                     "第 {} 张贴图无效：像素数与 {}×{} 不符",
@@ -611,6 +620,8 @@ impl DemoScene {
             }
             textures.push(geom23_3d::render::assemble::texture_of(asset));
         }
+        let meshes: Vec<Mesh> = stage.meshes.iter().map(geom23_3d::render::assemble::mesh_of).collect();
+        let materials: Vec<Material> = stage.materials.iter().map(|a| Material::from_surface(a.surface.clone(), 0.0)).collect();
         for (i, asset) in stage.meshes.iter().enumerate() {
             let indices = &asset.topology.face_vertex_indices;
             if indices.len() % 3 != 0 {
@@ -643,6 +654,14 @@ impl DemoScene {
     /// 场景舞台（只读）：壳打印读数、测试核对规范不变量用。
     pub fn stage(&self) -> &Stage {
         &self.stage
+    }
+
+    /// 派生缓存里的网格（下标 = 舞台网格池下标）：导出到 obj / glTF / FBX 时取顶点用。
+    ///
+    /// **不是第二份真值**：这份缓存本身就从 `stage.meshes` 派生（`assemble::mesh_of`），
+    /// 这里只是把已经算好的那份借出来，避免导出时再派生一遍。
+    pub fn derived_mesh(&self, id: MeshId) -> Option<&Mesh> {
+        self.meshes.get(id.index())
     }
 
     /// 贴图 / 资源缺失的备忘（`None` = 都接上了）。

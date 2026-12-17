@@ -1,6 +1,6 @@
 // USD 符合性待核：未过契约 §21 三闸
 //! 是什么：USD 规范小案例的**壳**——窗口、尺寸、拼 `Plan`、上屏、以及**那一扇**面板
-//!   「导入导出面板」（`demo_ui::io` 版式，两颗按钮，点一颗弹**系统文件夹选择框**）。
+//!   「导入导出面板」（`demo_ui::io` 版式，八颗按钮 = 四格式 × 导入 / 导出，点一颗弹**系统文件夹选择框**）。
 //!   场景真值（USD `Stage`）在 `mod.rs`，面板数据与按钮落地在 `io_panel.rs`；本文件不造模型、
 //!   不造材质、不造灯，只做「取场景 → 拼 `Plan` → 交内置视口渲染器 → 上屏 → 贴 UI」。
 //!
@@ -9,7 +9,7 @@
 //! 自绘浏览器（目录输入框 + 子目录 / 文件两个下拉 + 转到 / 上一级 / 刷新 + 写死落点导出）连同
 //! `ui.rs` / `browse.rs` 一并删掉了：用户要的是点一下弹**操作系统的**文件夹选择框。
 //! 现在导出 / 导入只有一条路 —— `io_panel::{export_via_picker, import_via_picker}`，
-//! 面板两颗按钮与 `S` / `I` 键都走它。
+//! 面板八颗按钮与 `S` / `I` 键都走它。
 //! 参数和返回：`run()` 开窗跑到底；`UsdCase` 实现 `App` 的 `start` / `frame`。
 //! 一般用法：`cargo run -p geom23-demo-usd --bin geom23-demo-usd --release`；
 //!   `GEOM23_WINDOW=WxH` 改窗口，`GEOM23_FRAMES=N` 跑够 N 帧自动退出（冒烟用），
@@ -225,7 +225,7 @@ impl UsdCase {
         }
         // 指针部分到此为止。按键改的是「长期配置」（机位复位 / 显示模式 / 执行链 / 导出与导入文档 /
         // 面板收起与展开），与这一帧的画面无关，放在 `keys.rs` 里单独一张表——加键只动那个文件。
-        // `S` / `I` / `Tab` 与面板两颗按钮调同一个落地函数，返回值是同一句状态行：这里刷新面板状态区。
+        // `S` / `I` / `Tab` 与面板 USD 那两颗按钮调同一个落地函数，返回值是同一句状态行：这里刷新面板状态区。
         if let Some(msg) = keys::apply(
             &self.input,
             &mut self.scene,
@@ -313,7 +313,7 @@ impl App for UsdCase {
             "视窗操作：左键拖 = 旋转 · 右键拖 = 平移 · 滚轮 = 推拉 · R 复位 · T 切显示模式（光照/纹理/线框）· P 打印相机参数 · S 导出 .usda（弹框选目录）· I 导入（弹框选目录里最新的 .usda）· 1/2/3 换执行链 · Tab 收起 / 展开面板。"
         );
         println!(
-            "面板「导入导出面板」（视窗右侧，全案例就这一扇）：两颗按钮——「导入USD」「导出USD」；点任何一颗都会弹**操作系统的文件夹选择框**（取消就说「已取消」，不碰场景）。"
+            "面板「导入导出面板」（视窗右侧，全案例就这一扇）：八颗按钮——四种格式（USD / FBX / glTF 2.0 / OBJ）× 导入 / 导出；点任何一颗都会弹**操作系统的文件夹选择框**（取消就说「已取消」，不碰场景）。"
         );
         println!(
             "提示：面板标题条点一下 = 收起（收起后只剩屏幕底部一颗标签）；按 Tab 或点那颗标签就能展开。"
@@ -321,7 +321,12 @@ impl App for UsdCase {
         // 启动时导出一次：`.usda` 是舞台的文档投影（相机 / 镜头 / 分辨率按起手机位与默认窗口写进去）。
         // 与面板「导出USD」按钮、`S` 键同一个落地函数（`io_panel::export`），文案只有一份。
         let path = super::default_export_path();
-        let msg = super::io_panel::export(&mut self.scene, super::START_SIZE, &path);
+        let msg = super::io_panel::export(
+            &mut self.scene,
+            geom23_3d::loader::ModelFormat::Usd,
+            super::START_SIZE,
+            &path,
+        );
         println!("{msg}");
         self.io_note = msg;
         Ok(())

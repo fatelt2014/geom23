@@ -430,44 +430,6 @@ mod tests {
 
         // GPU 档：本机没有 Vulkan 就跳过（有就一定要画得出）。
         if geom23_render::GpuViewport::available()[0] {
-            // 【临时诊断】单趟（1 轮）与多轮各看一次，区分「内核画不出」与「累积除错」。
-            let stat = |tag: &str, px: &[u32], rounds: usize| {
-                let n = px.len().max(1) as f64;
-                let zeros = px.iter().filter(|p| (**p & 0x00FF_FFFF) == 0).count();
-                let mean = px
-                    .iter()
-                    .map(|p| (((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255)) as f64)
-                    .sum::<f64>()
-                    / n;
-                let c = px[(h as usize / 2) * w as usize + w as usize / 2];
-                let mut rows = Vec::new();
-                for y in [0usize, h as usize / 4, h as usize / 2, 3 * h as usize / 4] {
-                    let s = &px[y * w as usize..(y + 1) * w as usize];
-                    let m = s
-                        .iter()
-                        .map(|p| (((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255)) as f64)
-                        .sum::<f64>()
-                        / s.len().max(1) as f64;
-                    rows.push((y, m));
-                }
-                println!(
-                    "[diag {}] rounds={} mean={:.2} zeros={}/{} center=0x{:08x} rows={:?}",
-                    tag,
-                    rounds,
-                    mean,
-                    zeros,
-                    px.len(),
-                    c,
-                    rows
-                );
-            };
-            let mut gpu1 = Tracer::new();
-            assert!(
-                gpu1.shoot(&scene, &cam, (w, h), display, &handles, Kind::Vulkan),
-                "GPU 档没出图（第 1 轮）：{:?}",
-                gpu1.fault()
-            );
-            stat("GPU", gpu1.pixels(), 1);
             let mut gpu = Tracer::new();
             for _ in 0..256 {
                 assert!(
@@ -476,8 +438,6 @@ mod tests {
                     gpu.fault()
                 );
             }
-            stat("GPU", gpu.pixels(), 256);
-            stat("CPU", cpu.pixels(), 256);
             assert!(
                 center_is_cube(gpu.pixels()),
                 "GPU 档画面中央没有立方体（只有天空 = 几何没画出来）"

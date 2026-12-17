@@ -150,12 +150,12 @@ pub fn aa_text(label: &str) -> String {
 
 /// 渲染量读数：GPU 时间 / 每帧 draw call / 每帧上传字节。
 ///
-/// 三格各自独立为 `Option`：采集点还没填数时是 `None`，面板印「未填数」，
+/// 三格各自独立为 `Option`：采集点还没填数时是 `None`，面板印 `--`（见 `UNMEASURED`），
 /// 不许退化成 0（0 会被读成「真的没画 / 没传」）。
 ///
 /// GPU 时间另有一条显式降级原因 [`RenderLoad::gpu_unavailable`]（#3）：当本帧确实没有
 /// GPU 侧读数（CPU 软渲染 / GLES 未开 timestamp / 查询池未接）时，由采集侧填一个短原因，
-/// 面板印「无 GPU 侧读数（原因）」，与「采集点还没接」的「未填数」区分开；
+/// 面板印「无 GPU 侧读数（原因）」，与「采集点还没接」的 `--` 区分开；
 /// 两者都不是 0.0 ms。
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RenderLoad {
@@ -166,19 +166,19 @@ pub struct RenderLoad {
     /// 每帧上传字节数。
     pub uploaded_bytes: Option<u64>,
     /// GPU 时间无读数时的短降级原因（如「CPU 软渲染」「GLES 无时间戳」）。
-    /// 仅在 `gpu_time_ms` 为 `None` 时生效；`None` 表示采集点尚未接入（印「未填数」）。
+    /// 仅在 `gpu_time_ms` 为 `None` 时生效；`None` 表示采集点尚未接入（印 `--`）。
     pub gpu_unavailable: Option<&'static str>,
 }
 
 /// GPU 时间那一格的文案（#3/#36）：有实测值给毫秒；显式降级给「无 GPU 侧读数（原因）」；
-/// 采集点未接给「未填数」。三种状态都不许印成 `0.0ms`。
+/// 采集点未接给 `--`（见 `UNMEASURED`）。三种状态都不许印成 `0.0ms`。
 pub fn gpu_time_text(load: &RenderLoad) -> String {
     if let Some(ms) = load.gpu_time_ms {
         return format!("{ms:.1}ms");
     }
     match load.gpu_unavailable {
         Some(reason) => format!("无 GPU 侧读数（{reason}）"),
-        None => "未填数".to_owned(),
+        None => UNMEASURED.to_owned(),
     }
 }
 
@@ -220,7 +220,7 @@ pub struct Metrics {
     /// 面板还要跟着改高度。核对账用 `GEOM23_PHASES=1` 打日志。
     pub unaccounted_ms: f32,
     pub cpu_pct: f32,
-    /// GPU 利用率文字（`GpuView::utilization_text` 的输出，取不到是 `N/A`）。
+    /// GPU 利用率文字（`GpuView::utilization_text` 的输出，取不到是 `--`）。
     pub gpu: String,
     /// 本项目显存文字（`GpuView::our_text` 的输出）。
     pub vram: String,
@@ -374,7 +374,7 @@ pub struct Perf {
     pub frame_load: Option<FrameLoad>,
     /// 渲染量三指标（GPU 时间 / draw call / 上传字节）；未填数时三格都是 `None`。
     pub render: RenderLoad,
-    /// 上卡的紧凑档：`true` = 只印**有数**的行（`未启用` / `未填数` / 抗锯齿那行不上卡）。
+    /// 上卡的紧凑档：`true` = 只印**有数**的行（三指标未接时那几行、`未启用`、抗锯齿那行不上卡）。
     ///
     /// 为什么要有：窗口面板可以印一行「网格：未启用」把「这段没做」说清楚，
     /// 读数卡（240 pt 宽、12 pt 字、十几行就占满左半屏）上这几行只占地方、一个数都不给。
@@ -515,22 +515,22 @@ impl Perf {
                 .gpu
                 .as_ref()
                 .map(|g| g.utilization_text())
-                .unwrap_or_else(|| "N/A".into()),
+                .unwrap_or_else(|| UNMEASURED.into()),
             vram: view
                 .gpu
                 .as_ref()
                 // 遥测给的是 `OUR 187 MB` / `OUR N/A`（`OUR` 是「本进程」的口径标记）；
-                // 面板那一行已经写着「GPU使用内存」，前缀去掉才不重复。取不到就 `N/A`。
+                // 面板那一行已经写着「GPU使用内存」，前缀去掉才不重复。取不到就 `--`。
                 .map(|g| {
                     let t = g.our_text();
                     t.strip_prefix("OUR ").unwrap_or(&t).to_owned()
                 })
-                .unwrap_or_else(|| "N/A".into()),
+                .unwrap_or_else(|| UNMEASURED.into()),
             ws: view
                 .mem
                 .and_then(|mem| mem.process_rss)
                 .map(|b| format!("{:.0} MB", b as f64 / 1_048_576.0))
-                .unwrap_or_else(|| "N/A".into()),
+                .unwrap_or_else(|| UNMEASURED.into()),
             render: self.render,
         };
         self.spec_from(&m)
@@ -606,10 +606,16 @@ impl Perf {
 
 /// 紧凑档（上卡）的行过滤：**一个数都没有**的行不上卡。
 ///
-/// 只认三种固定写法（模板自己产的行都长这样）：「…：未启用」「…：未填数」，以及抗锯齿那一行
-/// （印的是档位字，不是数）。案例自有 `extra` 行的值总带数，不会被误杀。
+/// 判定按**行头**，不按结尾字面：取不到数的行现在写 `--`（见 `UNMEASURED`），而「其它：--」
+/// 「中位帧：--」「卡顿：--」这三行**必须留着**（用户 12-15：不许消失）。按字面判会一锅端。
+/// 所以只认这几类：三指标行（GPU 时间 / Draw Call / 上传，采集点没接时整行没数）、
+/// 「…：未启用」，以及抗锯齿那一行（印的是档位字，不是数）。案例自有 `extra` 行的值总带数。
 fn has_no_number(line: &str) -> bool {
-    line.ends_with("：未启用") || line.ends_with("：未填数") || line.starts_with("当前抗锯齿：")
+    line.ends_with("：未启用")
+        || line.starts_with("GPU 时间：")
+        || line.starts_with("Draw Call：")
+        || line.starts_with("上传：")
+        || line.starts_with("当前抗锯齿：")
 }
 
 /// 帧率那一组的行：**第一行是总账**（`FPS ｜ 帧间隔 ms`），下面三行把它拆开。
@@ -656,7 +662,7 @@ fn frame_rows(m: &Metrics, parts: Option<Parts>) -> Vec<String> {
     // 尾帧分位与卡顿：p99 与中位数同一把尺子；卡顿 = 帧时间 > 中位 2 倍。
     // **一项一行**：260 宽把三项并一行会截成「卡顿：0…」，等于没印。
     rows.push(format!("p99 尾帧：{:.1}ms", m.p99_ms));
-    // 无样本时印「—」，不印 `0.0ms / 0 次`。
+    // 无样本时印 `--`，不印 `0.0ms / 0 次`。
     //
     // 为什么：中位帧 0.0 会被读成「帧很短、性能很好」，实际是**这条线没接**——
     // 早期案例 从未喂过 `FrameLoad`，遥测窗口空着就落到 0。这跟 `SEGMENT_OFF` 同一条规矩：
@@ -664,31 +670,36 @@ fn frame_rows(m: &Metrics, parts: Option<Parts>) -> Vec<String> {
     rows.push(if m.median_ms > 0.0 {
         format!("中位帧：{:.1}ms", m.median_ms)
     } else {
-        "中位帧：—".to_owned()
+        format!("中位帧：{UNMEASURED}")
     });
     rows.push(if m.median_ms > 0.0 {
         format!("卡顿：{} 次", m.stutters)
     } else {
-        "卡顿：—".to_owned()
+        format!("卡顿：{UNMEASURED}")
     });
-    // 渲染量三指标：采集点未填数时就写「未填数」，不退化成 0；一项一行。
+    // 渲染量三指标：采集点未填数时就写 `--`（同一份字面，见 UNMEASURED），不退化成 0；一项一行。
     // GPU 时间另有显式降级文案（CPU 软渲染 / GLES 无 timestamp），见 gpu_time_text（#3）。
     let gpu_time = gpu_time_text(&m.render);
     let draws = m
         .render
         .draw_calls
         .map(|v| format!("{v}"))
-        .unwrap_or_else(|| "未填数".into());
+        .unwrap_or_else(|| UNMEASURED.into());
     let bytes = m
         .render
         .uploaded_bytes
         .map(|v| format!("{} B", thousands(v)))
-        .unwrap_or_else(|| "未填数".into());
+        .unwrap_or_else(|| UNMEASURED.into());
     rows.push(format!("GPU 时间：{gpu_time}"));
     rows.push(format!("Draw Call：{draws}"));
     rows.push(format!("上传：{bytes}"));
     rows
 }
+
+/// 取不到数时的字面（用户 12-15 定稿）：**留位，印 `--`**——不许整行消失，也不许印 0
+/// 冒充「真的是 0」（GPU 利用率取不到就是取不到，写 0% 是在骗人）。同一份字面也给
+/// 「其它」用，免得卡上出现 `N/A` / `—` / `--` 三种写法。
+const UNMEASURED: &str = "--";
 
 /// 「其它」算不出来时的字面：用户 12-15 定稿——**不许消失，也不许印 0.0**。
 const OTHER_UNMEASURED: &str = "  其它：--";
@@ -882,9 +893,9 @@ mod tests {
         assert_eq!(g[6], "p99 尾帧：18.0ms");
         assert_eq!(g[7], "中位帧：16.0ms");
         assert_eq!(g[8], "卡顿：1 次");
-        assert_eq!(g[9], "GPU 时间：未填数", "三指标没填数时不许退化成 0，也不配符号（◐ 会变豆腐块）");
-        assert_eq!(g[10], "Draw Call：未填数");
-        assert_eq!(g[11], "上传：未填数");
+        assert_eq!(g[9], "GPU 时间：--", "三指标没数时印 --，不许退化成 0，也不配符号（◐ 会变豆腐块）");
+        assert_eq!(g[10], "Draw Call：--");
+        assert_eq!(g[11], "上传：--");
         // 三段合计必须落回总账附近（这里 15.6 + 0.6 + 0.4 ≈ 16.6），否则就是记账错。
         let m = &METRICS;
         assert!((m.wait_ms + m.logic_ms + m.paint_ms + m.unaccounted_ms - m.avg_ms).abs() < 0.05);
@@ -929,10 +940,10 @@ mod tests {
             }),
             "无 GPU 侧读数（CPU 软渲染）"
         );
-        // 采集点还没接：维持「未填数」，与显式降级区分。
+        // 采集点还没接：印 `--`，与显式降级区分。
         assert_eq!(
             gpu_time_text(&RenderLoad::default()),
-            "未填数"
+            "--"
         );
     }
 

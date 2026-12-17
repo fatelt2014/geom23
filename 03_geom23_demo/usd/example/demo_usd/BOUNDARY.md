@@ -14,7 +14,8 @@
 |---|---|---|
 | `main.rs` | 入口 | 一行 `run()`，没有逻辑 |
 | `mod.rs` | **本案例的场景** `DemoScene` | USD `Stage` 的搭建（`build_stage`）、`Stage` → 网格 / 贴图 / 材质派生（`render_mesh` / `render_texture` / `render_material`）、`items()` / `camera()` / `lights()` / `sky()` / `plan()`、相机位姿写回文档（`sync_document`）、`export_usda` / `import_usda`、导入时按资产路径回磁盘补贴图像素（`load_texture_for`）、`ImportReport`、测试 |
-| `io_panel.rs` | **面板数据 + 落地**「导入导出面板」 | `spec(note) -> PanelSpec`（转手 `demo_ui::io`：标题 / 两列网格 / 「提示信息」组）、`apply(scene, acts, size, owner, pick) -> Option<String>`（点了哪颗 → 弹系统文件夹框 → 真读写盘）、`export` / `import`（给定路径的纯落地）、`export_via_picker` / `import_via_picker`（弹框 + 落地，面板按钮与 `S` / `I` 键共用）、`newest_usda`（目录里最新那份）、7 个测试。**不写坐标、不画像素** |
+| `io_panel.rs` | **面板数据 + 落地**「导入导出面板」 | `BUTTONS`（八颗：四格式 × 导入 / 导出）、`spec(note) -> PanelSpec`（转手 `demo_ui::io`：标题 / 两列网格 / 「提示信息」组）、`apply(scene, acts, size, owner, pick) -> Option<String>`（点了哪颗 → 弹系统文件夹框 → 真读写盘）、`export` / `import`（给定路径的纯落地）、`export_via_picker` / `import_via_picker`（弹框 + 落地，面板按钮与 `S` / `I` 键共用）、7 个测试。**不写坐标、不画像素、不写格式语法** |
+| `formats.rs` | **舞台 ↔ `RawMesh` 的转接** | `ORDER` / `label` / `exts` / `filename` / `newest`（格式与落盘名）、`DemoScene::{export_model, import_model}`、`stage_to_raw_mesh` / `stage_from_raw`（求值 → 顶点表；一段一 `part`，材质同 ID 复用）、`raw_material` / `material_asset` 等纯函数，4 个测试。**格式语法一个字都不在这里**（走 `geom23_3d::loader` 与 `geom23_usd_io`） |
 | `shell.rs` | **壳** `UsdCase` + `run()` | 窗口尺寸（**先 `resize` 再 `pump`**）、指针 → `Rig`、`Plan` 拼装（调用）、上屏、读数卡的 `Snapshot`、`Overlay` 会话与面板贴层（`ui()`）、启动时导出一次 `.usda` |
 | `keys.rs` | **按键表** `apply(input, scene, view, switch, panel, owner, size) -> Option<String>` | 键 → 入口的映射（R 复位 / T 切显示模式 / P 打印相机参数 / S 导出（弹框选目录）/ I 导入（弹框选目录里最新的 `.usda`）/ Tab 收起 / 展开面板 / 1 2 3 换执行链）；S / I 与面板按钮调**同一个** `io_panel::export_via_picker` / `import_via_picker` |
 | `BOUNDARY.md` | 本文件 | 管什么 / 不管什么归谁 / 验收 |
@@ -68,13 +69,15 @@
 12. **交一份读数**（接入点⑪）：`Snapshot` 由壳填（模型数 = Mesh 节点数、总面数 = 各 `MeshAsset` 三角形之和、
     画出的面数、灯数 = `folded_lights().len()`、剔除数 0、三段耗时、驱动标签、是否软目标）；排版在 `demo_perf::Card`。
 13. **「导入导出面板」（`demo_ui::io` 版式 + 覆盖层）**：**全案例只有一扇面板**（`Panel`，默认展开、
-    自动贴视窗右侧，尺寸 370×402 pt 由 `demo_ui::io::PANEL_SIZE` 定）。面板只摆本案例真能做到的两颗
-    （`io.import.usd` / `io.export.usd`），版式（两列网格 / 14.5·6 的间距 / 「提示信息」组）由
+    自动贴视窗右侧，尺寸 370×402 pt 由 `demo_ui::io::PANEL_SIZE` 定）。面板摆**八颗**——
+    四种格式 × 导入 / 导出（行序 USD → FBX → glTF 2.0 → OBJ，左导入右导出，`io_panel::BUTTONS`
+    与 `formats::ORDER` 同序，有测试钉住），版式（两列网格 / 14.5·6 的间距 / 「提示信息」组）由
     `demo_ui::io::spec` 出，案例不自绘坐标。
     壳只 `Overlay::feed/run/present` + `draw_panels`，面板数据归 `io_panel::spec`，点击动作 `Action::Click`
     归 `io_panel::apply`；贴层在 3D 整帧与读数卡之后（先 `draw` → `perf.present` → `ui`），顺序反了面板会被整帧盖掉。
-    **为什么只有两颗**：本案例的读写能力只有 `.usda`；四格式（USD / FBX / glTF / OBJ）属 IO 段（`04_io`），
-    放到这里等于把那条链抄第二遍（「一处实现」）。
+    **为什么是四格式而不是只有 USD**：用户 12-17 定「只要接入导入导出面板，都是 4 个格式的导入导出」。
+    编解码仍然只有一份——obj / glTF / FBX 走 `geom23_3d::loader`，`.usda` 走 `geom23_usd_io`；
+    本案例只加「舞台 ↔ `RawMesh`」这一层转接（`formats.rs`），不抄格式语法。
 14. **导出 `.usda`**（面板「导出USD」/ `S` 键 / 启动时自动）：`io_panel::export_via_picker`（或给定路径的
     `io_panel::export`）→ `DemoScene::export_usda`：先 `sync_document`
     把机位 / 镜头 / 分辨率写进文档，再 `geom23_usd_io::file::save` 写盘。**落点由用户在系统文件夹框里选**
@@ -132,7 +135,7 @@
 | 天空梯度公式（天顶 / 地平线插值） | `00_scene/04_sky`（包 `geom23_render::sky::SkyGradient`，不写第二份公式） |
 | 事件结构、按住状态、滚轮行数 | `00_scene/05_input::Input` |
 | 面板窗壳（位置 / 尺寸 / 拖动 / 折叠 / 滚动）、按钮外观、下拉框 / 输入框的画法、贴层像素、按键命中 | `03_geom23_demo/demo_ui`（`Overlay` / `Panel` / `draw_panels` / `Row::Select` / `Row::TextField`）；案例只交 `PanelSpec`、只收 `Vec<Action>` |
-| 列目录、读文件、路径规范化 | `01_geom23_sdk/platform::fs`（`read` / `canonicalize`）与 `std::fs::read_dir`（**只在 `io_panel::newest_usda` 一处**，找目录里最新的 `.usda`）；案例不自己拼第二套路径规则 |
+| 列目录、读文件、路径规范化 | `01_geom23_sdk/platform::fs`（`read` / `canonicalize`）与 `std::fs::read_dir`（**只在 `formats::newest` 一处**，找目录里最新的那份该格式文件）；案例不自己拼第二套路径规则 |
 | 系统原生文件夹选择框 | `01_geom23_sdk/platform::dialogs::pick_folder`（Windows：手写 COM `IFileOpenDialog` + `FOS_PICKFOLDERS`；非 Windows 恒 `None`）；案例只在一处调（`io_panel`） |
 | 画像素、GPU 资源、执行链回落、显示模式实现 | `01_renderer`（`BuiltinViewport`） |
 | `Plan` / `Item` 的字段形状 | `01_renderer::viewport` |
@@ -174,8 +177,8 @@
 
 ## 四、验收（改动后逐条过）
 
-1. `cargo test --offline -p geom23-demo-usd --target-dir D:\g23_target` 全绿（当前 21 条：19 lib + 2 blender_load）；
-   `cargo test --offline -p geom23-demo-ui --target-dir D:\g23_target` 全绿（当前 60 条，含 `Row::Select` 两条 + 组合一条）；
+1. `cargo test --offline -p geom23-demo-usd --target-dir D:\g23_target` 全绿（当前 25 条：23 lib + 2 blender_load）；
+   `cargo test --offline -p geom23-demo-ui --target-dir D:\g23_target` 全绿（当前 65 条，含 `Row::Select` 两条 + 组合一条）；
    `cargo test --offline -p geom23-demo-light --target-dir D:\g23_target` 全绿（当前 131 条，含 `sky::tests` 2 条）。
 2. `main.rs` 只有一行；案例目录里没有 `lib.rs`；`shell.rs` 里 `match Event` 为 0、`Key::` 为 0、`frame.rect(` / `frame.text(` 为 0；
    `Overlay::new` 在壳里恰好 1 次（读数卡的 `Overlay` 在 `demo_perf::Card` 里，不在案例里）。
@@ -194,15 +197,21 @@
    坏文件 / 不存在只报错、不动旧场景（`a_broken_import_leaves_the_scene_untouched`）。
 9. 面板的按钮与 `S` / `I` 键走同一对落地函数：`io.export.usd` / `S` → `io_panel::export_via_picker`；
    `io.import.usd` / `I` → `io_panel::import_via_picker`；点导出真写盘、点导入真读回
-   （`io_panel::tests::exporting_writes_a_usda_into_the_chosen_folder`、
-   `io_panel::tests::importing_reads_the_newest_usda_in_the_chosen_folder`），别的键安静跳过
+   （`io_panel::tests::every_export_button_writes_its_file`、
+   `io_panel::tests::usd_round_trips_through_the_buttons`），别的键安静跳过
    （`io_panel::tests::foreign_keys_never_open_the_picker`）。
-9.1. **面板只有两颗按钮，版式来自 `demo_ui::io`**：两列网格、标题「导入导出面板」、带「提示信息」组
-   （`io_panel::tests::the_panel_is_two_buttons_in_the_shared_grid_layout`）；取消不动场景
-   （`io_panel::tests::cancelling_changes_nothing`）；目录里没有 `.usda` 要说清楚
-   （`io_panel::tests::importing_an_empty_folder_says_so`）。
+9.1. **面板是八颗按钮（四格式 × 导入 / 导出），版式来自 `demo_ui::io`**：两列网格、标题「导入导出面板」、
+   带「提示信息」组，行序与 `formats::ORDER` 同序、每行左导入右导出
+   （`io_panel::tests::the_panel_is_eight_buttons_in_the_shared_grid_layout`）；取消不动场景
+   （`io_panel::tests::cancelling_changes_nothing`）；目录里没有该格式文件要说清「找哪些扩展名」
+   （`io_panel::tests::importing_an_empty_folder_says_which_extensions_it_looked_for`）。
 9.2. **自绘浏览器已不存在**：`ui.rs` / `browse.rs` 不在目录里，`mod.rs` 不再 `mod browse; pub mod ui;`，
-   全案例列目录只有 `io_panel::newest_usda` 一处。
+   全案例列目录只有 `formats::newest` 一处；`04_io` 那套八颗只作为「业务清单长什么样」的参照，不被复制过来。
+9.3. **四格式往返**：`formats::tests` 钉住「两段两材质 → `RawMesh` → 回舞台」
+   （`the_stage_becomes_two_parts_with_two_materials`）与三种外部格式（`.fbx` / `.gltf` / `.obj`）的写读往返
+   （`every_format_writes_and_reads_back`）、认不出的扩展名要说清楚（`an_unknown_extension_says_so`）、
+   目录里挑文件只认该格式的扩展名（`newest_picks_the_matching_extension`）。
+   外部格式带来的贴图**不带进来**，只在状态行附「导入时未带入 N 张贴图」。
 10. **导入往返后贴图像素仍在**：两张贴图的尺寸与导入前**逐字相同**（1024×1024 与 1045×1583），
     舞台里的 `TextureAsset.image` 也非空（`import_restores_the_texture_pixels_from_the_asset_paths`）。
     这条钉的是「`.usda` 只记路径」这条根因：漏了回磁盘补像素，两张图就退化成 1×1 黑图。

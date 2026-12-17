@@ -769,12 +769,17 @@ def emit_module(target: str):
         kd = s.fmul(s.fsub(ONE, f_avg), s.fsub(ONE, m))
         inv_pi = s.c_f32(1.0 / PI)
         # USD §10：灯带 `inputs:diffuse` / `inputs:specular` 两权重（0..1，默认 1.0）。
-        # 漫反射瓣 f_d 乘 diffuse 权重、镜面瓣 f_s 乘 specular 权重；环境光（Dome）
-        # 权重默认 1，走 `mat["dome_diff_w"]`（CPU `integrator.rs` 同式）。
+        # 漫反射瓣 f_d 乘 diffuse 权重、镜面瓣 f_s 乘 specular 权重。
+        #
+        # 两者是**互相独立**的两个输入，不是互补量化：以前没传权重时写 `spec_w = 1 - diff_w`，
+        # 而 `diff_w` 默认 1 → 环境那一瓣的镜面权重恒为 0，金属面（`kd = (1-m) = 0`）在环境 NEE 下
+        # 直接算成 0——立方体在 Vulkan 档整块纯黑就是这么来的（台账「两档主射线」那条的实测现场）。
+        # 环境（Dome）的两权重目前还没有进 GPU 参数表，缺省都取 1，与 CPU `integrator.rs`
+        # 吃 `scene.env_diff_w / env_spec_w` 的默认值一致。
         if diff_w is None:
             diff_w = mat.get("dome_diff_w", ONE)
         if spec_w is None:
-            spec_w = s.fsub(ONE, diff_w)
+            spec_w = mat.get("dome_spec_w", ONE)
         out = []
         for ch in range(3):
             alb_c = s.comp(alb, ch)

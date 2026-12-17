@@ -38,6 +38,7 @@
 //! 指针若落在标题条上，面板当场收走，只剩屏幕底部一颗标签 —— 于是「导出 / 导入都点不动」。
 //! 底部标签点得回来，但那要用户自己想到；`Tab` 给一条明路：**按一下，面板就回来了**。
 
+use geom23_3d::loader::ModelFormat;
 use geom23_demo_light::input::Input;
 use geom23_demo_ui::Panel;
 use geom23_pipeline::shortcut::{Shortcut, Switch};
@@ -81,6 +82,7 @@ pub(super) fn apply(
     if input.key_pressed(Key::KeyS) {
         status = Some(io_panel::export_via_picker(
             scene,
+            ModelFormat::Usd,
             size,
             owner,
             dialogs::pick_folder,
@@ -91,6 +93,7 @@ pub(super) fn apply(
     if input.key_pressed(Key::KeyI) {
         status = Some(io_panel::import_via_picker(
             scene,
+            ModelFormat::Usd,
             owner,
             dialogs::pick_folder,
         ));
