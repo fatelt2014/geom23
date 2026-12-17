@@ -1,0 +1,16 @@
+# 工具链钉死在具体小版本：`stable` 会漂，编译器行为、优化、弃用警告都跟着变，
+# 到时候「昨天能编过、今天编不过」会变成常态——对一个要长期自主维护的项目，这是不可接受的。
+#
+# 为什么是 1.100.0（2026-11-09）：
+#   - egui 0.38.0 的 MSRV 是 1.95，1.100.0 在其之上；
+#   - 这个版本编译过全仓 + 两个鸿蒙目标，是唯一被实测过的组合。
+# 升级流程：改这里的版本号 → 补齐两个 ohos target 的 rust-std → 全仓 + 两个 ohos 目标全编一遍
+# → 把新旧编译器产出的 .so 尺寸/关键符号对比一次 → 通过才提交。
+#
+# 换到新机器（含内网/离线）：先把这一版工具链的离线包（rustc/cargo/rust-std 三件，
+# 含两个 ohos target）铺进去，再 `cargo build --workspace`；仓库本身不联网也能构建（见 .cargo/config.toml）。
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+targets = ["aarch64-unknown-linux-ohos", "x86_64-unknown-linux-ohos"]
+profile = "minimal"

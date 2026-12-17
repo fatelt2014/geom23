@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 材质节点树与绑定</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 材质节点树与绑定</h1>
+<p class="sub">§8 材质是一张以 Surface Shader 为根的 DAG，16 个 input 每个都是「常量或连接」；§9 绑定是关系</p>
+<svg viewBox="0 0 680 470" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-blue"><rect x="45" y="40" width="180" height="60" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="135" y="60" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">Material</text><text class="ts" x="135" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">outputs:surface</text></g>
+<line class="arr" x1="225" y1="70" x2="248" y2="70"/>
+<g class="c-teal"><rect x="250" y="40" width="180" height="60" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="340" y="60" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">Surface Shader</text><text class="ts" x="340" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">UsdPreviewSurface · 16 槽</text></g>
+<line class="arr" x1="430" y1="70" x2="453" y2="70"/>
+<g class="c-amber"><rect x="455" y="40" width="180" height="60" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="545" y="60" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">叶子节点</text><text class="ts" x="545" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">UVTexture / Reader / Transform2D</text></g>
+<g class="c-blue"><rect x="45" y="130" width="285" height="200" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="152" dominant-baseline="central" fill="var(--node-text)">Source 树（化简结果）</text><text class="ts" x="65" y="180" dominant-baseline="central" fill="var(--node-text)">Const / ConstColor / Tex(uv,channel,space)</text><text class="ts" x="65" y="206" dominant-baseline="central" fill="var(--node-text)">Mul / Add / Mix / Dot / NormalMap</text><text class="ts" x="65" y="232" dominant-baseline="central" fill="var(--node-text)">贴图 → 颜色 → 表面，逐层展开</text><text class="ts" x="65" y="258" dominant-baseline="central" fill="var(--node-text)">连接优先，常量是回退值</text><text class="ts" x="65" y="284" dominant-baseline="central" fill="var(--node-text)">图必须无环，深度 ≤ 32</text><text class="ts" x="65" y="310" dominant-baseline="central" fill="var(--node-text-sub)">未知 info:id → 回退常量 + 诊断</text></g>
+<g class="c-teal"><rect x="350" y="130" width="285" height="200" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="152" dominant-baseline="central" fill="var(--node-text)">Surface · 16 个输入</text><text class="ts" x="370" y="180" dominant-baseline="central" fill="var(--node-text)">diffuseColor · metallic · roughness</text><text class="ts" x="370" y="204" dominant-baseline="central" fill="var(--node-text)">specularColor · useSpecularWorkflow</text><text class="ts" x="370" y="228" dominant-baseline="central" fill="var(--node-text)">clearcoat · clearcoatRoughness · ior</text><text class="ts" x="370" y="252" dominant-baseline="central" fill="var(--node-text)">opacity · opacityThreshold · normal</text><text class="ts" x="370" y="276" dominant-baseline="central" fill="var(--node-text)">occlusion · occlusionStrength · displacement</text><text class="ts" x="370" y="300" dominant-baseline="central" fill="var(--node-text)">emissiveColor · emissiveStrength</text></g>
+<g><rect class="box" x="45" y="350" width="590" height="100" rx="12" stroke-width="0.5"/><text class="th" x="65" y="372" dominant-baseline="central" fill="var(--foreground)">§9 绑定 · 关系不是字段</text><text class="ts" x="65" y="398" dominant-baseline="central" fill="var(--foreground)">rel material:binding + MaterialBindingAPI · 用途 full/preview/render · 强度 weaker/strongerThanDescendants</text><text class="ts" x="65" y="422" dominant-baseline="central" fill="var(--muted-foreground)">有效材质 = 子集 &gt; 自身 &gt; 父链取最强；无绑定必须记诊断，不许静默变灰</text></g>
+</svg>
+</body>
+</html>

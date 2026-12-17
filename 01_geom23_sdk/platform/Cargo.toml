@@ -1,0 +1,12 @@
+[package]
+name = "geom23-platform"
+description = "geom23 平台抽象层：窗口、事件循环、输入、文件与线程。零第三方依赖，直接对接系统 API。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+
+[lints]
+workspace = true

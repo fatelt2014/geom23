@@ -1,0 +1,42 @@
+[package]
+name = "geom23-ui"
+description = "geom23 UI 层：鸿蒙走 ArkUI，Windows 走 egui（隔离封装），macOS 待定。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+# 默认开 egui：Windows 上才是完整的 UI 通路（Host/Session/控件原语）。
+# 关掉它（`--no-default-features`）只剩 bridge + input_bridge：能翻译输入、能产出
+# FrameInput，但没法建界面。用途有三个，都不是「省编译时间」：
+#   1. 无头 / 批处理场景不该为 80 余个传递依赖付构建代价；
+#   2. 换 UI 框架时先关掉再动刀——「边改边编」是最容易把隔离改穿的姿势；
+#   3. 断供演练：验证「删掉 egui 能不能编、能编到什么程度」是个可执行的动作，
+#      而不是一句承诺。
+default = ["egui"]
+egui = ["dep:egui"]
+
+[dependencies]
+geom23-core.workspace = true
+# 前向依赖：`paint` 落地后要把控件几何交给 `render::batch` 的四边形批次（见 src/paint.rs）。
+# 今天 ui/src 里还没有 `use geom23_render`，但依赖方向由 02 号契约 §2 规定为 ui → render，
+# 这条声明不是「碰巧没用」——删了会让将来接 paint 时反向改契约。
+geom23-render.workspace = true
+geom23-platform.workspace = true
+
+# egui 是「允许的三方依赖」，但只允许被 src/win/backend.rs 引用，且版本精确锁定（=）。
+# 版本号写在这里的唯一目的，就是让 `cargo update` 不可能把它悄悄升上去。
+# 升级流程见 00_doc/00_必读/04_架构与依赖规则.md 第 5 节。
+#
+# default-features 关掉：egui 的默认特性为空，字体必须显式开 default_fonts，
+# 否则第一次画文字会是空白（这是 0.3x 起的一个坑，别以为是渲染器坏了）。
+#
+# optional：由上面 `egui` feature 决定开不开。门控有两层——
+#   target（只有 Windows 才可能有这个依赖）
+#   × feature（用户能否关掉）
+# 缺任何一层都会退化成现在这样：Windows 上无条件拉 egui，想关都关不掉。
+[target.'cfg(target_os = "windows")'.dependencies]
+egui = { version = "=0.38.0", optional = true, default-features = false, features = ["default_fonts"] }
+
+[lints]
+workspace = true

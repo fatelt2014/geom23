@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 不变式、属性对照与验收</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 不变式、属性对照与验收</h1>
+<p class="sub">§17 的 26 条不变式守护全链路 · §18 逐字段映射到 USD 属性 · §19 用可断言的测试钉死口径</p>
+<svg viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="40" width="285" height="230" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="62" dominant-baseline="central" fill="var(--node-text)">§17 不变式 J1–J26</text><text class="ts" x="65" y="90" dominant-baseline="central" fill="var(--node-text)">结构   J1 拓扑序 · J2 路径唯一</text><text class="ts" x="65" y="114" dominant-baseline="central" fill="var(--node-text)">几何   J3–J5 索引与插值域长度</text><text class="ts" x="65" y="138" dominant-baseline="central" fill="var(--node-text)">单位   J7 米 · J8 颜色线性</text><text class="ts" x="65" y="162" dominant-baseline="central" fill="var(--node-text)">材质   J13 无环 ≤32 · J14 info:id</text><text class="ts" x="65" y="186" dominant-baseline="central" fill="var(--node-text)">派生   J18 DrawScene 不序列化</text><text class="ts" x="65" y="210" dominant-baseline="central" fill="var(--node-text)">实例   J19–J21 原型与数组等长</text><text class="ts" x="65" y="234" dominant-baseline="central" fill="var(--node-text-sub)">安全   J25 上限集中 · J26 零执行</text></g>
+<g class="c-teal"><rect x="350" y="40" width="285" height="230" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="62" dominant-baseline="central" fill="var(--node-text)">§18 属性对照（摘录）</text><text class="ts" x="370" y="90" dominant-baseline="central" fill="var(--node-text)">upAxis = Z · metersPerUnit = 1</text><text class="ts" x="370" y="114" dominant-baseline="central" fill="var(--node-text)">xform:rotateXYZ → Rz·Ry·Rx</text><text class="ts" x="370" y="138" dominant-baseline="central" fill="var(--node-text)">primvars:st → 左下原点，不翻 V</text><text class="ts" x="370" y="162" dominant-baseline="central" fill="var(--node-text)">opacity ≠ transmission</text><text class="ts" x="370" y="186" dominant-baseline="central" fill="var(--node-text)">surface 16 输入逐项映射</text><text class="ts" x="370" y="210" dominant-baseline="central" fill="var(--node-text)">rel material:binding + API</text><text class="ts" x="370" y="234" dominant-baseline="central" fill="var(--node-text-sub)">LightSet 废弃 → lightLink 集合</text></g>
+<g><rect class="box" x="45" y="290" width="590" height="170" rx="12" stroke-width="0.5"/><text class="th" x="65" y="312" dominant-baseline="central" fill="var(--foreground)">§19 验收 · 关键断言</text><text class="ts" x="65" y="338" dominant-baseline="central" fill="var(--foreground)">world_matrix_matches_usd · rotation_sign_consistency · normal_under_nonuniform_scale</text><text class="ts" x="65" y="362" dominant-baseline="central" fill="var(--foreground)">alpha_is_roughness_squared · st_never_flipped · cone_angle_is_half_angle</text><text class="ts" x="65" y="386" dominant-baseline="central" fill="var(--foreground)">roundtrip_bit_identical · no_silent_drop · instance_arrays_equal_length</text><text class="ts" x="65" y="410" dominant-baseline="central" fill="var(--foreground)">huge_array_rejected · deep_composition_rejected · source_code_never_executed</text><text class="ts" x="65" y="438" dominant-baseline="central" fill="var(--muted-foreground)">所有「丢掉、降级、近似」都必须有诊断码，否则测试不过</text></g>
+</svg>
+</body>
+</html>

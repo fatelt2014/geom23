@@ -1,0 +1,49 @@
+﻿[package]
+name = "geom23-demo-performancetest"
+description = "性能测量的落地测试场：五组各写各的小案例、各测各的，报告口径统一由 lib 出。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-bvh.workspace = true
+geom23-anim.workspace = true
+geom23-platform.workspace = true
+geom23-gpu.workspace = true
+geom23-render.workspace = true
+# 视口 / 光栅 / 光追三台渲染器：测试案例不许自己写渲染实现。
+geom23-pipeline.workspace = true
+# 3D 工具包：剔除、几何、BVH 接线、材质都从这里取。
+geom23-3d.workspace = true
+# `gpu` / `render` / `ui` / `3d` 四条特性都开：测试要能同时看到提交计数与面板口径。
+geom23-engine = { workspace = true, features = ["gpu", "ui", "render", "3d"] }
+geom23-demo-ui.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "geom23_demo_performancetest"
+path = "src/lib.rs"
+
+# 一个组一个 bin，文件名即组名：谁改谁的 bin，永不撞车。
+[[bin]]
+name = "pt-a-measure"
+path = "src/bin/a_measure.rs"
+
+[[bin]]
+name = "pt-b-submit"
+path = "src/bin/b_submit.rs"
+
+[[bin]]
+name = "pt-c-cull"
+path = "src/bin/c_cull.rs"
+
+[[bin]]
+name = "pt-d-data"
+path = "src/bin/d_data.rs"
+
+[[bin]]
+name = "pt-e-render"
+path = "src/bin/e_render.rs"

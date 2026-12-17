@@ -1,0 +1,37 @@
+﻿[package]
+name = "geom23-demo-aa"
+description = "geom23 抗锯齿案例：SSAA 四档（关闭 / 低 / 中 / 高），一块平面 + 五个不同颜色小球。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-platform.workspace = true
+# 抗锯齿（`aa::AaStage` / `aa::ssaa`）与软光栅都住 SDK 的 render。
+geom23-render.workspace = true
+# 平面 / 球 / 轨道相机都调 3D 工具包（形状归 SDK，摆放归案例）。
+geom23-3d.workspace = true
+# `ui` 开出来才有 `Frame::size` 这条逻辑尺寸；`gpu` 开出来才有显卡那一路遥测（`Perf` 要读）。
+geom23-engine = { workspace = true, features = ["gpu", "ui", "render", "3d"] }
+# 面板：抗锯齿组走 `demo_ui::aa`，性能组走 `demo_ui::Perf`，窗壳 / 控件 / 贴图全归 demo_ui。
+geom23-demo-ui.workspace = true
+# 渲染器：货架（内置视口 / 光栅化 / 光线追踪），案例里不写渲染实现。
+geom23-pipeline.workspace = true
+# 灯光：唯一装配点（`21` §二），本案例也接它，读数里的灯数才与画面同源。
+geom23-demo-light.workspace = true
+# 几何管线唯一入口（`21` §三之二）：六条线 `Line` + 一次 `run` ↔ `Outcome`。
+# 六条线的参照实现读 `03_geom23_demo/demo_geometry_pipeline`，那是教材不是依赖。
+geom23-demo-geometry-plan.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+# 每个案例都是库 + 薄壳 bin：真值实现都在 lib。
+name = "geom23_demo_aa"
+path = "lib.rs"
+
+[[bin]]
+name = "geom23-demo-aa"
+path = "main.rs"

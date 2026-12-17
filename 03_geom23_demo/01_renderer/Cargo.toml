@@ -1,0 +1,29 @@
+﻿[package]
+name = "geom23-pipeline"
+description = "geom23 案例共用渲染器：内置视口渲染器（三模式）、光栅化渲染器、光线追踪渲染器；面板归 geom23-demo-ui，本 crate 只管渲染。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+# 为什么单独成一个 crate：渲染器是**插件**，案例只负责登记与摆放面板。
+# 放在某个案例里，另一个案例想用就得抄一遍（历史上 `demo_min` 抄早期案例的光追就是这么来的）。
+[dependencies]
+# 把手层（3D 视口几何）：变换把手 / 选中描边 / 灯位外观 / 编辑模式点线面，案例唯一入口。
+geom23-handler.workspace = true
+geom23-core.workspace = true
+geom23-platform.workspace = true
+geom23-render.workspace = true
+geom23-3d.workspace = true
+# 加速结构维护策略（Maintainer）：光追插件的「重建策略」三档落到这里。
+geom23-bvh.workspace = true
+# `render` 给渲染器契约（`engine::renderer::pass`），`ui` 给渲染器自己的数据层。
+geom23-engine = { workspace = true, features = ["gpu", "render", "ui", "3d"] }
+# 覆盖层：本插件的面板**只交数据**（`panel::sections` / `panel::apply`），窗壳与控件归 demo_ui。
+geom23-demo-ui.workspace = true
+
+[lib]
+name = "geom23_pipeline"
+path = "lib.rs"
+
+[lints]
+workspace = true

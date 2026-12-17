@@ -1,0 +1,13 @@
+[package]
+name = "geom23-dcc"
+description = "DCC 软件适配层：Blender 的 USD 交换校验与导入脚本，Maya / C4D / Houdini 骨架。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# USD 类型名常量（`RenderSettings` 等）与 SDK 保持一处定义。
+geom23-usd.workspace = true

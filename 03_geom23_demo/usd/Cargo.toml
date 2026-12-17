@@ -1,0 +1,49 @@
+[package]
+name = "geom23-demo-usd"
+description = "USD 规范小案例：整个场景是一份 `geom23_usd::Stage`（立方体贴 logo、小球贴 horse，各绑一份 UsdPreviewSurface），经 02_camera / 04_sky / 01_light / 01_renderer 默认内置视口渲染，可导出 / 导入读回的 `.usda`。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 颜色 / 矩阵 / 向量（`Mat4::decompose` 用来把机位写成 USD 四元数）。
+geom23-core.workspace = true
+# 场景数据层：`Stage` / `MeshAsset` / `UsdPreviewSurface` / `CameraAsset` / `evaluate_stage`。
+geom23-usd.workspace = true
+# 读写层：把舞台写成 `.usda`（`file::save`），测试里再读回（`file::load`）。
+geom23-usd-io.workspace = true
+# 场景真值容器（灯 / 天空）与渲染侧数据类型（`Camera` / `Light` / `TextureImage`）。
+geom23-render.workspace = true
+# 机位（`Rig`）、灯（`Lighting`）、天空（`Sky`）、输入（`Input`）、材质（`Material`）。
+geom23-demo-light.workspace = true
+# 内置视口渲染器：`viewport::{BuiltinViewport, Kind, Item, Plan}`。
+geom23-pipeline.workspace = true
+# 网格（`Mesh` / `Vertex3D` / `SphereDesc`）与 sRGB8 → 线性贴图（`loader::texture_from_rgba8`）。
+geom23-3d.workspace = true
+# PNG 解码（`image::decode`）——给 USD `TextureAsset.image` 一份像素。
+geom23-2d.workspace = true
+# 开窗与帧循环。
+geom23-engine = { workspace = true, features = ["gpu", "render", "3d"] }
+# 读数卡版式的唯一来源（`demo_ui::perf::RASTER`）。
+geom23-demo-ui.workspace = true
+# 性能读数卡（左上角黑底白字）。
+geom23-demo-perf.workspace = true
+# 输入只问状态：`Key` / `MouseButton`。
+geom23-platform.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# DCC 适配层（仅测试用）：导出后按 Blender 口径体检，钉住会让 Blender 拒绝加载的写法。
+geom23-dcc.workspace = true
+# 真 Blender 加载测试要调 Blender 自己的 USD 导入器（可选，靠 GEOM23_BLENDER 开关）。
+
+[lib]
+name = "geom23_demo_usd"
+path = "lib.rs"
+
+# USD 规范小案例（`example/demo_usd/`）：默认档 = 内置视口渲染器。
+[[bin]]
+name = "geom23-demo-usd"
+path = "example/demo_usd/main.rs"

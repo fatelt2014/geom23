@@ -1,0 +1,16 @@
+[package]
+name = "geom23-usd-io"
+description = "geom23 USD 读写层：usda 文本解析与序列化、usdz 归档读写（zip slip / 压缩比校验）、sidecar JSON 与内容哈希绑定。零第三方依赖。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-usd.workspace = true
+
+[features]
+default = []
+
+[lints]
+workspace = true

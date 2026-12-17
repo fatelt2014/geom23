@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 场景根与求值</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 场景根与求值</h1>
+<p class="sub">§13 场景根五组布局 → §14 诊断 → §15 装配态 → §16 三棵树协同的六步求值</p>
+<svg viewBox="0 0 680 470" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-blue"><rect x="45" y="40" width="260" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="62" dominant-baseline="central" fill="var(--node-text)">§13 场景根 /World</text><text class="ts" x="65" y="90" dominant-baseline="central" fill="var(--node-text)">Looks   材质池</text><text class="ts" x="65" y="114" dominant-baseline="central" fill="var(--node-text)">Assets  场景物体</text><text class="ts" x="65" y="138" dominant-baseline="central" fill="var(--node-text)">Lights  灯</text><text class="ts" x="65" y="162" dominant-baseline="central" fill="var(--node-text)">Cameras 相机</text><text class="ts" x="65" y="186" dominant-baseline="central" fill="var(--node-text)">Render  RenderSettings</text></g>
+<g class="c-amber"><rect x="325" y="40" width="310" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="345" y="62" dominant-baseline="central" fill="var(--node-text)">§14 诊断 · 禁止静默丢弃</text><text class="ts" x="345" y="90" dominant-baseline="central" fill="var(--node-text)">Fatal      返回 Err，不产半个场景</text><text class="ts" x="345" y="116" dominant-baseline="central" fill="var(--node-text)">Recoverable 跳过局部坏点继续</text><text class="ts" x="345" y="142" dominant-baseline="central" fill="var(--node-text)">Ignored    合法但不支持，记录继续</text><text class="ts" x="345" y="170" dominant-baseline="central" fill="var(--node-text)">每条含 severity · code · path · detail</text><text class="ts" x="345" y="194" dominant-baseline="central" fill="var(--node-text-sub)">code 稳定只加不改；Ignored 必须 UI 可见</text></g>
+<g><rect class="box" x="45" y="240" width="590" height="70" rx="12" stroke-width="0.5"/><text class="th" x="65" y="262" dominant-baseline="central" fill="var(--foreground)">§16 求值六步</text><text class="ts" x="65" y="288" dominant-baseline="central" fill="var(--foreground)">1 建树排序 → 2 一次前向算 W/visible/purpose → 3 按用途与可见性过滤 → 4 解析绑定 → 5 材质图求值 → 6 产出 DrawScene</text></g>
+<line class="arr" x1="340" y1="310" x2="340" y2="340"/>
+<g class="c-teal"><rect x="45" y="345" width="590" height="105" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="367" dominant-baseline="central" fill="var(--node-text)">§15 DrawScene · 派生态不是真值</text><text class="ts" x="65" y="393" dominant-baseline="central" fill="var(--node-text)">draws   已 AoS 打包 · 已算世界矩阵 · 已折叠材质常量</text><text class="ts" x="65" y="417" dominant-baseline="central" fill="var(--node-text)">lights  已按 normalize/exposure 折算的 GPU 参数</text><text class="ts" x="65" y="441" dominant-baseline="central" fill="var(--node-text-sub)">camera + env · 禁止回写、禁止序列化、禁止进文件</text></g>
+</svg>
+</body>
+</html>

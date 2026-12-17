@@ -1,0 +1,33 @@
+﻿[package]
+name = "geom23-render-case"
+description = "材质球阵案例（原 `demo_render/example`）：窗口壳、球阵场景、模型与贴图生成器。渲染器本体在 `geom23-pipeline`，本 crate 只是它的一个消费者。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+# 为什么案例搬出 `03`：渲染器是**货架**（到处登记、被所有案例复用），案例是**一个消费者**。
+# 两者住一个 crate 时，`cargo test -p geom23-pipeline` 会连球阵的场景、贴图生成器、
+# 窗口壳一起编译，`assets/` 也会被当成渲染器的家当；搬开后渲染器只剩「接口 + 四台实现」。
+[dependencies]
+# 渲染器货架（唯一来源）：四台渲染器、`panel`（面板数据）、`assets`（贴图嵌入）。
+geom23-pipeline = { path = "../../03_geom23_demo/01_renderer" }
+geom23-demo-ui.workspace = true
+geom23-handler.workspace = true
+geom23-core.workspace = true
+geom23-platform.workspace = true
+geom23-render.workspace = true
+geom23-3d.workspace = true
+geom23-bvh.workspace = true
+geom23-engine = { workspace = true, features = ["gpu", "render", "ui", "3d"] }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "geom23-render-case"
+path = "src/main.rs"
+
+# 生成器：把程序化网格与 PPM 贴图写回渲染器的 `assets/`（`cargo run -p geom23-render-case --bin gen_assets`）。
+[[bin]]
+name = "gen_assets"
+path = "src/bin/gen_assets.rs"

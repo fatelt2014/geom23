@@ -1,0 +1,49 @@
+[package]
+name = "geom23-demo-light"
+description = "geom23 场景 crate：灯光系统（太阳光 / 大气环境 / 环境光 / 点光·聚光·面光，全仓库唯一装配点，自带面板数据）住在 `01_light/`；程序化几何体生成器（球 / 立方体 / 圆柱 / 圆锥 → 带号、摆放、可见性、材质与 UV 的模型）住在 `00_model/procedural`；相机仍是骨架。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# 两个 bin（mini / showcase）——不写这一行，`cargo run` 只会报「could not determine which binary to run」，
+# IDE 里的 Run 也会随机挑一个。默认起展示场景（它是本段的主样例）。
+default-run = "geom23-library-showcase"
+
+[dependencies]
+geom23-core.workspace = true
+# USD 语义数据层：`00_model::Material` 的材质真值是 `geom23_usd::Surface`（`UsdPreviewSurface`，规范 §8）。
+geom23-usd.workspace = true
+# `00_model/stage.rs` 的 .usda 导出 / 导入走文件层。
+geom23-usd-io.workspace = true
+geom23-platform.workspace = true
+# 灯（`Light::irradiance`）与天光（`SkyLight::apply_scene`）的唯一实现都在 render 里。
+geom23-render.workspace = true
+# 网格与相机：最小场景的平面 / 立方体、相机段的 `Rig`（`02_camera`）。
+geom23-3d.workspace = true
+# `gpu` 是显卡遥测那一路；`render` 给渲染器契约。
+geom23-engine = { workspace = true, features = ["gpu", "render", "3d"] }
+# 覆盖层：本插件的面板**只交数据**（`Lighting::spec` / `apply_actions`），窗壳与控件归 demo_ui。
+geom23-demo-ui.workspace = true
+# 性能读数卡：左上角那块黑底白字（`03_geom23_demo/demo_perf`，不是案例，是一块可复用的卡）。
+geom23-demo-perf.workspace = true
+# 3D 那一遍**只准**用货架渲染器（`00_必读/05_AI代理规则契约.md` §〇）：天空 / 地面 / 四球走 `viewport::Plan`。
+geom23-pipeline.workspace = true
+# 把手层：灯位图形（点 / 聚 / 面 / 太阳）的几何只在这里一份（`00_doc/00_必读/03_geom23 USD 规范.md` §五）。
+geom23-handler.workspace = true
+
+[lints]
+workspace = true
+
+# 两个 target：`lib` 给案例接入（只要灯光与面板数据），`bin` 两个——最小场景 / 展示场景。
+[lib]
+name = "geom23_demo_light"
+path = "lib.rs"
+
+# 最小场景：白平面 + 白立方体，默认内置视口渲染器（`example/demo_mini/`）。
+[[bin]]
+name = "geom23-demo-mini"
+path = "example/demo_mini/main.rs"
+
+# 展示场景：石膏地台 + 13 颗材质球 + 4 个生成器形状（`00_model/library/example/`）。
+[[bin]]
+name = "geom23-library-showcase"
+path = "00_model/library/example/main.rs"

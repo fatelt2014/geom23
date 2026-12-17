@@ -1,0 +1,15 @@
+[package]
+name = "geom23-usd"
+description = "geom23 场景数据层：按《03_geom23 USD 规范》自研的 USD 语义数据模型（Stage / Node / 几何 / 材质图 / 光 / 相机 / 装配态）。零第三方依赖。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+
+[features]
+default = []
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+﻿[package]
+name = "geom23-handler"
+description = "3D 视口把手层：移动/旋转/缩放把手、选中橙色描边、灯光外观、编辑模式点线面（3D 几何，CPU 与 GPU 同源，导出终图不含）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-render.workspace = true
+# 网格容器、像素↔世界换算、法线外扩描边都取自 3D 工具包，这里不重写第二份。
+geom23-3d.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+# 把手层是工具包里的叶子库：只产几何，不开窗口。
+name = "geom23_handler"
+path = "lib.rs"

@@ -1,0 +1,14 @@
+[package]
+name = "geom23-video"
+description = "geom23 视频工具包：编解码封装、时间线剪辑与合成。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-render.workspace = true
+geom23-audio.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "geom23-bvh"
+description = "geom23 加速结构 SDK：BVH 构建（SAH / 中位 / LBVH）、遍历（最近命中 / 遮挡 / 盒重叠）、重拟合。零第三方依赖。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+
+[features]
+default = []
+
+[lints]
+workspace = true

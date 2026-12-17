@@ -1,0 +1,13 @@
+[package]
+name = "geom23-render"
+description = "geom23 渲染层：图元批处理、2D/3D 管线、后处理与合成。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-gpu.workspace = true
+
+[lints]
+workspace = true

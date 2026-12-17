@@ -1,0 +1,21 @@
+﻿[package]
+name = "geom23-demo-perf"
+description = "geom23 性能读数卡：视窗左上角一块黑底 12 pt 白字的只读卡，只印性能参数（面数 / 帧率 / 占用）。不含场景、不开窗。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+# 卡要读本帧遥测（FPS / 内存 / CPU），`gpu` 开出来才有显卡那一路；`ui` 开出来才有 `Frame::size`。
+geom23-engine = { workspace = true, features = ["gpu", "ui", "render"] }
+# 读数模板 `Perf` + 覆盖层 + 读数卡原语（`hud_card`）全在 demo_ui：字号 / 底色 / 内边距不在这里。
+geom23-demo-ui.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+# 只有库：本 crate 是「一块读数卡」，不是案例（案例是持有它的 `demo_mini`）。
+name = "geom23_demo_perf"
+path = "src/lib.rs"

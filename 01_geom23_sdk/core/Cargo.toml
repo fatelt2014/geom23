@@ -1,0 +1,16 @@
+[package]
+name = "geom23-core"
+description = "geom23 图形核心：数学、基础类型与错误定义。零第三方依赖。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+
+[features]
+default = []
+# 开启作用域计时（`profile::scope`）。未开启时计时宏展开为空语句。
+profile = []
+
+[lints]
+workspace = true

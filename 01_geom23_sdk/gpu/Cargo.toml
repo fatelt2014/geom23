@@ -1,0 +1,13 @@
+[package]
+name = "geom23-gpu"
+description = "geom23 GPU 抽象层：Vulkan 为主后端、GLES 为兜底后端。零第三方依赖。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-platform.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 安全性</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 安全性</h1>
+<p class="sub">§25 USD 带来两类风险：链接它要背一堆第三方库，读它的文件等于读别人给的二进制数据</p>
+<svg viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="40" width="285" height="190" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="62" dominant-baseline="central" fill="var(--node-text)">供应链 · 不链接 libusd</text><text class="ts" x="65" y="90" dominant-baseline="central" fill="var(--node-text)">20+ 库一个都不进二进制</text><text class="ts" x="65" y="114" dominant-baseline="central" fill="var(--node-text)">只依赖公开规范文本，自研实现</text><text class="ts" x="65" y="138" dominant-baseline="central" fill="var(--node-text)">vendor/ 79 crate 源码入库 + 离线构建</text><text class="ts" x="65" y="162" dominant-baseline="central" fill="var(--node-text)">许可证白名单，GPL/LGPL/专有拒绝</text><text class="ts" x="65" y="186" dominant-baseline="central" fill="var(--node-text)">builds_c / unsafe FFI 一律拒绝</text><text class="ts" x="65" y="212" dominant-baseline="central" fill="var(--node-text-sub)">双哈希 + SBOM + THIRD-PARTY-NOTICES</text></g>
+<g class="c-amber"><rect x="350" y="40" width="285" height="190" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="62" dominant-baseline="central" fill="var(--node-text)">不可信输入 = 攻击面</text><text class="ts" x="370" y="90" dominant-baseline="central" fill="var(--node-text)">Limits 17 项，全集中一处（J25）</text><text class="ts" x="370" y="114" dominant-baseline="central" fill="var(--node-text)">文件 512MB · 弧深 64 · prim 深 1024</text><text class="ts" x="370" y="138" dominant-baseline="central" fill="var(--node-text)">数组 1e6 · 图深 32 · 采样 1e6</text><text class="ts" x="370" y="162" dominant-baseline="central" fill="var(--node-text)">usdz 拒 .. / 绝对路径 / zip bomb</text><text class="ts" x="370" y="186" dominant-baseline="central" fill="var(--node-text)">NaN / Inf 时间码一律 Fatal</text><text class="ts" x="370" y="212" dominant-baseline="central" fill="var(--node-text-sub)">声明长度与实际不符直接 Fatal</text></g>
+<g class="c-teal"><rect x="45" y="250" width="590" height="120" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="272" dominant-baseline="central" fill="var(--node-text)">零执行原则 · 两条最要命的口子</text><text class="ts" x="65" y="298" dominant-baseline="central" fill="var(--node-text)">info:sourceCode / sourceAsset → 永不编译、永不加载，原样进 bag，UI 标「未执行」</text><text class="ts" x="65" y="322" dominant-baseline="central" fill="var(--node-text)">plugInfo.json → 不实现插件发现，遇到清单不读不加载，记 plugin.ignored</text><text class="ts" x="65" y="348" dominant-baseline="central" fill="var(--node-text-sub)">外部字符串永不进入执行路径：无脚本、无表达式、无 shader 编译、无动态库</text></g>
+<g><rect class="box" x="45" y="390" width="590" height="70" rx="12" stroke-width="0.5"/><text class="ts" x="65" y="412" dominant-baseline="central" fill="var(--foreground)">只认单文件 + 同目录相对资源 · 不解析远程 URI · 不可信文件默认只读</text><text class="ts" x="65" y="438" dominant-baseline="central" fill="var(--muted-foreground)">安全条目由 §25 覆盖，通用安全以归档件为参考、不再立新规范</text></g>
+</svg>
+</body>
+</html>

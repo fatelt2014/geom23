@@ -1,0 +1,22 @@
+[package]
+name = "geom23-mcp-server"
+description = "geom23 MCP 服务端：把引擎能力以 tools/resources/prompts 暴露给 AI（stdio 优先）。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "geom23_mcp_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-mcp"
+path = "src/main.rs"
+
+[dependencies]
+geom23-core.workspace = true
+# 只要 ai 与工具系统；关掉全部工具包 feature —— MCP 服务端不该因为要列工具就把 egui 编进来。
+geom23-engine = { workspace = true, default-features = false }
+
+[lints]
+workspace = true

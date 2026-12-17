@@ -1,0 +1,36 @@
+﻿[package]
+name = "geom23-demo-editmod"
+description = "geom23 编辑模式案例：新建立方体、物体/编辑模式切换、点线面选择与移动旋转缩放。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 3D 视口把手层：变换把手 / 选中描边 / 编辑模式点线面（案例不许自写）。
+geom23-handler.workspace = true
+geom23-core.workspace = true
+geom23-platform.workspace = true
+geom23-render.workspace = true
+geom23-3d.workspace = true
+# 案例只借 `App` 回调、`Frame::present_bgra` 与平台事件；面板不再走 `Frame::rect` / `text`。
+geom23-engine = { workspace = true, features = ["render", "3d"] }
+# 覆盖层：面板数据（`spec` / `apply`）由案例给，窗壳、控件、贴图全归 demo_ui。
+geom23-demo-ui.workspace = true
+# 实体这一遍只准用货架渲染器（`00_必读/05_AI代理规则契约.md` §〇）。
+geom23-pipeline.workspace = true
+# 灯光：唯一装配点（`21` §二），案例不再自造太阳。
+geom23-demo-light.workspace = true
+# 几何管线唯一入口（20 §三之二）。
+geom23-demo-geometry-plan.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+# 每个案例都是库 + 薄壳 bin：真值实现都在 lib。
+name = "geom23_demo_editmod"
+path = "lib.rs"
+
+[[bin]]
+name = "geom23-demo-editmod"
+path = "main.rs"

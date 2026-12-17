@@ -1,0 +1,138 @@
+[workspace]
+resolver = "3"
+members = [
+    "01_geom23_sdk/core",
+    # 加速结构 SDK：BVH 构建（SAH / 中位 / LBVH）+ 遍历 + 重拟合。只依赖 core。
+    "01_geom23_sdk/bvh",
+    # 属性动画 SDK：通道化 SoA 存储 + 静态/动态分层 + 关键帧两布局 + 扁平变换缓冲。只依赖 core。
+    "01_geom23_sdk/anim",
+    # 场景数据层 SDK：USD 语义数据模型（Stage / 节点 / 几何 / 材质图 / 光 / 相机 / 装配态）。
+    # 依据：`00_doc/00_必读/03_geom23 USD 规范.md`（v5.10）。只依赖 core。
+    "01_geom23_sdk/usd",
+    # USD 读写 SDK：usda 文本 / usdz 归档 / sidecar JSON（解析 + 序列化 + 哈希绑定）。
+    # 与数据层分开：`geom23-usd` 只做数据与求值，IO 只在 `geom23-usd-io`。
+    "01_geom23_sdk/usd_io",
+    "01_geom23_sdk/platform",
+    "01_geom23_sdk/gpu",
+    "01_geom23_sdk/render",
+    "01_geom23_sdk/ui",
+    "02_geom23_toolkit/2D",
+    "02_geom23_toolkit/3D",
+    "02_geom23_toolkit/audio",
+    "02_geom23_toolkit/engine",
+    "02_geom23_toolkit/video",
+    # DCC 软件适配层：Blender 的 USD 交换口径体检 + Maya/C4D/Houdini 骨架（蓝图 §17）。
+    "02_geom23_toolkit/dcc",
+    "03_geom23_demo/01_renderer",
+    # 灯光系统插件：太阳光 / 大气环境 / 环境光 / 点·聚·面，其他案例一律接它（`03` §一）。
+    "03_geom23_demo/00_scene",
+    # 3D 视口把手层：变换把手 / 选中描边 / 灯光外观 / 编辑模式点线面（案例唯一入口）。
+    "02_geom23_toolkit/handler",
+    # 覆盖层（UI 层）：全部案例的面板与读数卡只由它画（`00_doc/00_必读/03_geom23 USD 规范.md`）。
+    "03_geom23_demo/demo_ui",
+    # 性能参数面板模板（`demo_ui::Perf` 的唯一填表范例，`21` §4.11）。
+    "03_geom23_demo/demo_perf",
+    "03_geom23_demo/02_post",
+    # 几何管线案例：五十万立方体基线（静态合批 + 内置视口）＋ 六条几何管线小案例（c1..c6，验提交链/剔除/LOD/簇/预算换入）。
+    "03_geom23_demo/05_geo/cases",
+    # 几何管线统一入口（demo 层）：一个 `Line` + 一次 `run`，其他案例的模型一律从这里过（`21` §三之二）。
+    "03_geom23_demo/05_geo",
+    "03_geom23_demo/03_edit",
+    # 模型导入导出案例：OBJ / glTF 2.0 / FBX 三格式的导出、导入与往返自检
+    # （SDK loader 为骨架，编解码在案例自己的 src/io 内实现）。
+    "03_geom23_demo/04_io",
+    # 抗锯齿专门案例：档位 × 算法两轴可换，面板走 `demo_ui::aa`（`21` §4.15）。
+    # USD 规范小案例：整个场景是一份 `geom23_usd::Stage`（立方体 + 小球 × logo 贴图），
+    # 接 02_camera / 04_sky / 01_light / 01_renderer 默认内置视口，并导出可读回的 `.usda`。
+    "03_geom23_demo/usd",
+    # 鸿蒙最小案例（cdylib）：ArkUI XComponent 承载 native 渲染，案例在 `src/cases/hello_window`（黑底 + 居中标题）。
+    "03_geom23_demo/demo_ohos",
+    # 性能条目的取证现场：五组各一个 bin（pt-a-measure / pt-b-submit / pt-c-cull / pt-d-data / pt-e-render），口径只在 lib 里实现一次。
+    "03_geom23_demo/demo_performancetest",
+    "04_geom23_server/collab_server",
+    "04_geom23_server/mcp_server",
+    "tools/gpu_probe",
+    # 材质球阵案例（原在渲染器 crate 内）：壳、球阵场景、模型与贴图生成器。
+    # 渲染器本体仍在 `03_geom23_demo/01_renderer`（crate `geom23-pipeline`）——案例搬出渲染器 crate，只留消费者身份。
+    "tools/render_case",
+]
+
+# 发布档：以前整份文件**没有** `[profile.release]`，等于用 cargo 默认值
+# （`opt-level=3` 但 `codegen-units=16`、无 LTO）。逐顶点/逐像素的热循环全在跨 crate 的
+# 小函数里（摊平、光栅内层、面板排版），不内联就是每顶点一次跨单元调用——
+# 早期案例摊平 13.9 万顶点实测 3.3 ms，大部分花在这上面。
+# `thin` 而不是 `fat`：fat LTO 让全仓发布构建从 15 s 涨到数分钟，收益只多几个百分点。
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "thin"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+# 由 1.85 提到 1.95：egui 0.38 的 MSRV 是 1.95，ui 层依赖它。
+# 声明成 1.85 会让 cargo 的 MSRV 感知解析器去挑更老的依赖，反而不一致。
+rust-version = "1.95"
+
+[workspace.lints.cargo]
+# 骨架阶段：依赖方向先定死，对应实现还没跟上，因此暂不报「未使用依赖」。
+# 各 crate 实现落地后改回 "warn"。
+unused_dependencies = "allow"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.dependencies]
+geom23-core = { path = "01_geom23_sdk/core" }
+geom23-bvh = { path = "01_geom23_sdk/bvh" }
+geom23-anim = { path = "01_geom23_sdk/anim" }
+geom23-usd = { path = "01_geom23_sdk/usd" }
+geom23-usd-io = { path = "01_geom23_sdk/usd_io" }
+geom23-platform = { path = "01_geom23_sdk/platform" }
+geom23-gpu = { path = "01_geom23_sdk/gpu" }
+geom23-render = { path = "01_geom23_sdk/render" }
+geom23-ui = { path = "01_geom23_sdk/ui" }
+geom23-2d = { path = "02_geom23_toolkit/2D" }
+geom23-3d = { path = "02_geom23_toolkit/3D" }
+geom23-audio = { path = "02_geom23_toolkit/audio" }
+geom23-video = { path = "02_geom23_toolkit/video" }
+geom23-engine = { path = "02_geom23_toolkit/engine" }
+geom23-pipeline = { path = "03_geom23_demo/01_renderer" }
+geom23-demo-light = { path = "03_geom23_demo/00_scene" }
+geom23-handler = { path = "02_geom23_toolkit/handler" }
+geom23-dcc = { path = "02_geom23_toolkit/dcc" }
+geom23-demo-ui = { path = "03_geom23_demo/demo_ui" }
+geom23-demo-perf = { path = "03_geom23_demo/demo_perf" }
+geom23-demo-aa = { path = "03_geom23_demo/02_post" }
+geom23-demo-editmod = { path = "03_geom23_demo/03_edit" }
+# 几何管线统一入口（demo 层）：带 3D 模型的案例都依赖它，判据仍在 `geom23-3d`。
+geom23-demo-geometry-plan = { path = "03_geom23_demo/05_geo" }
+
+# 根包就是门面 crate `geom23`：开发者只需要依赖它一个。
+[package]
+name = "geom23"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "跨平台图形 SDK 与创作工具包：唯一对外入口。"
+
+[features]
+default = ["2d", "3d"]
+2d = ["geom23-engine/2d"]
+3d = ["geom23-engine/3d"]
+ui = ["geom23-engine/ui"]
+audio = ["geom23-engine/audio"]
+video = ["geom23-engine/video"]
+# 一次带齐（含 egui，Windows 构建会多编 80 余个包）。
+full = ["ui", "audio", "video"]
+
+[dependencies]
+geom23-core.workspace = true
+geom23-engine = { workspace = true, default-features = false }
+
+[[example]]
+name = "hello_sdk"
+path = "examples/hello_sdk/main.rs"
+
+[lints]
+workspace = true

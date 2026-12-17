@@ -1,0 +1,19 @@
+[package]
+name = "geom23-demo-ohos"
+description = "geom23 鸿蒙最小案例：ArkUI XComponent 承载 native 渲染。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+geom23-core.workspace = true
+geom23-platform.workspace = true
+geom23-gpu.workspace = true
+geom23-render.workspace = true
+geom23-engine.workspace = true
+
+[lints]
+workspace = true

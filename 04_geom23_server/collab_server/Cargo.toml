@@ -1,0 +1,23 @@
+[package]
+name = "geom23-collab-server"
+description = "geom23 协作服务端：命令定序、会话快照、资产仓库。无 UI、无 GPU 的常驻进程。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "geom23_collab_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-collab"
+path = "src/main.rs"
+
+[dependencies]
+geom23-core.workspace = true
+geom23-platform.workspace = true
+# 只借用 collab 的协议类型与命令模型；关掉全部工具包 feature，服务端不背 egui / gpu。
+geom23-engine = { workspace = true, default-features = false }
+
+[lints]
+workspace = true

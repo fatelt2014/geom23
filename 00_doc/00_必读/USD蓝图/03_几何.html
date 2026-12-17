@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 几何</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 几何</h1>
+<p class="sub">§7 网格是 SoA：一份 CSR 拓扑 + 多条各带插值域的属性 + 子集 + 包围盒；UV 是独立 primvar</p>
+<svg viewBox="0 0 680 440" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="40" width="285" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="62" dominant-baseline="central" fill="var(--node-text)">Topology · CSR 拓扑</text><text class="ts" x="65" y="90" dominant-baseline="central" fill="var(--node-text)">face_vertex_counts（≥3，n-gon 保留）</text><text class="ts" x="65" y="114" dominant-baseline="central" fill="var(--node-text)">face_vertex_indices（展开索引）</text><text class="ts" x="65" y="138" dominant-baseline="central" fill="var(--node-text)">offsets（每面起始前缀和）</text><text class="ts" x="65" y="162" dominant-baseline="central" fill="var(--node-text)">三角网格 = counts 全为 3 的特例</text><text class="ts" x="65" y="190" dominant-baseline="central" fill="var(--node-text-sub)">索引越界必须丢弃 + 诊断</text></g>
+<g class="c-teal"><rect x="350" y="40" width="285" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="62" dominant-baseline="central" fill="var(--node-text)">Primvar · 属性条目</text><text class="ts" x="370" y="90" dominant-baseline="central" fill="var(--node-text)">name / role / interpolation / values</text><text class="ts" x="370" y="114" dominant-baseline="central" fill="var(--node-text)">points · normals · st · st1 · color</text><text class="ts" x="370" y="138" dominant-baseline="central" fill="var(--node-text)">四档域：Constant / Uniform / Vertex</text><text class="ts" x="370" y="162" dominant-baseline="central" fill="var(--node-text)">FaceVarying = Σcounts（硬边 UV/法线）</text><text class="ts" x="370" y="190" dominant-baseline="central" fill="var(--node-text-sub)">indices 独立 = 逐角 UV 的正解</text></g>
+<g class="c-amber"><rect x="45" y="240" width="590" height="120" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="262" dominant-baseline="central" fill="var(--node-text)">MeshAsset · 网格资产</text><text class="ts" x="65" y="288" dominant-baseline="central" fill="var(--node-text)">path（身份） · topology · primvars（points 必存在） · subsets · bounds · orientation · subdivision</text><text class="ts" x="65" y="312" dominant-baseline="central" fill="var(--node-text)">缺法线按面积加权生成，硬边 60° 断开；细分只完整支持 None，其余导入为控制网格 + 诊断</text><text class="ts" x="65" y="336" dominant-baseline="central" fill="var(--node-text-sub)">禁止 AoS 打包顶点作场景存储；装配层临时打包</text></g>
+<g><rect class="box" x="45" y="380" width="590" height="40" rx="12" stroke-width="0.5"/><text class="ts" x="340" y="400" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">UV 左下原点不翻 V · bounds 必覆盖所有点且导出必写 · LeftHanded 翻绕序，不许靠 doubleSided 掩盖</text></g>
+</svg>
+</body>
+</html>

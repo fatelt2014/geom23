@@ -1,0 +1,22 @@
+[package]
+name = "geom23-demo-geometry-plan"
+description = "几何管线统一入口（demo 层）：一个 Line + 一次 run，六条几何管线任选一条，判据全在 3D 工具包的 visibility。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+# 判据本体（`visibility` / `culling`）与链、簇都在 3D 工具包；本包一行公式都不写。
+geom23-3d.workspace = true
+
+[dev-dependencies]
+# 只给单测搭机位（`Camera::from_eye_target`），运行期不依赖渲染层。
+geom23-render.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "geom23_demo_geometry_plan"
+path = "lib.rs"

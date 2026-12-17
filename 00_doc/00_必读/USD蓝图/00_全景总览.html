@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 全景总览</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 全景总览</h1>
+<p class="sub">唯一规范 §1–§28 的目标形态：一棵节点树 + 六个资产池，三棵树共享 Prim 命名空间，六步求值单向派生 DrawScene</p>
+<svg viewBox="0 0 680 506" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-blue"><rect x="190" y="40" width="300" height="70" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="340" y="62" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">Stage · §13</text><text class="ts" x="340" y="83" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">拓扑序节点树 + 六个资产池</text><text class="ts" x="340" y="100" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">mesh · material · texture · light · camera · lightSet</text></g>
+<line class="arr" x1="340" y1="110" x2="340" y2="155"/>
+<g class="c-blue"><rect x="45" y="160" width="590" height="115" rx="16" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="340" y="182" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">三棵树 · §4 / §5 / §8</text><text class="ts" x="340" y="199" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">同一 Prim 命名空间 · 身份是路径 · 求值单向 · 不许有环</text>
+<g><rect class="box" x="62" y="214" width="182" height="48" rx="8" stroke-width="0.5"/><text class="t" x="153" y="232" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">场景树 §4</text><text class="ts" x="153" y="249" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">Prim / 父子 · 谁在哪里</text></g>
+<g><rect class="box" x="249" y="214" width="182" height="48" rx="8" stroke-width="0.5"/><text class="t" x="340" y="232" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">变换树 §5</text><text class="ts" x="340" y="249" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">xformOpOrder → 世界矩阵</text></g>
+<g><rect class="box" x="436" y="214" width="182" height="48" rx="8" stroke-width="0.5"/><text class="t" x="527" y="232" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">材质节点树 §8</text><text class="ts" x="527" y="249" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">Shader DAG → BRDF</text></g></g>
+<line class="arr" x1="340" y1="275" x2="340" y2="320"/>
+<g><rect class="box" x="190" y="325" width="300" height="56" rx="12" stroke-width="0.5"/><text class="th" x="340" y="345" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">求值 · §16 六步</text><text class="ts" x="340" y="365" text-anchor="middle" dominant-baseline="central" fill="var(--muted-foreground)">建树 → 前向传播 → 过滤 → 绑定 → 着色 → 装配</text></g>
+<line class="arr" x1="340" y1="381" x2="340" y2="425"/>
+<g class="c-teal"><rect x="190" y="430" width="300" height="56" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="340" y="450" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">DrawScene · §15</text><text class="ts" x="340" y="470" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">派生、不回写、不序列化 · draws/lights/camera/env</text></g>
+</svg>
+</body>
+</html>

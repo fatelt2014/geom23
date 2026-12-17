@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 灯光与相机</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 灯光与相机</h1>
+<p class="sub">§10 六种灯 + 锥形整形（没有独立聚光灯）· §11 相机以焦距和片基为真值 · §12 出图设置</p>
+<svg viewBox="0 0 680 450" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="40" width="285" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="62" dominant-baseline="central" fill="var(--node-text)">§10 六种灯（USD 一一对应）</text><text class="ts" x="65" y="90" dominant-baseline="central" fill="var(--node-text)">Distant（angle 角直径，默认 0.53°）</text><text class="ts" x="65" y="114" dominant-baseline="central" fill="var(--node-text)">Sphere（radius = 发光半径，非衰减半径）</text><text class="ts" x="65" y="138" dominant-baseline="central" fill="var(--node-text)">Rect / Disk / Cylinder（尺寸是全长）</text><text class="ts" x="65" y="162" dominant-baseline="central" fill="var(--node-text)">Dome（环境光，极轴 +Z）</text><text class="ts" x="65" y="190" dominant-baseline="central" fill="var(--node-text-sub)">Shaping：锥半角默认 90°，可挂任意灯</text></g>
+<g class="c-teal"><rect x="350" y="40" width="285" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="62" dominant-baseline="central" fill="var(--node-text)">LightAsset 字段</text><text class="ts" x="370" y="90" dominant-baseline="central" fill="var(--node-text)">xform：发射恒为局部 −Z，禁私有 dir</text><text class="ts" x="370" y="114" dominant-baseline="central" fill="var(--node-text)">color（线性）· intensity · exposure</text><text class="ts" x="370" y="138" dominant-baseline="central" fill="var(--node-text)">normalize：相对档 / 物理亮度两种</text><text class="ts" x="370" y="162" dominant-baseline="central" fill="var(--node-text)">params 按种类取用 · shaping 可选</text><text class="ts" x="370" y="190" dominant-baseline="central" fill="var(--node-text-sub)">环境照明必须 Dome，禁场景级 ambient</text></g>
+<g class="c-amber"><rect x="45" y="240" width="285" height="130" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="262" dominant-baseline="central" fill="var(--node-text)">§11 相机</text><text class="ts" x="65" y="290" dominant-baseline="central" fill="var(--node-text)">Lens：焦距 + 片基是真值</text><text class="ts" x="65" y="314" dominant-baseline="central" fill="var(--node-text)">FOV 派生，禁存 fov_y 字段</text><text class="ts" x="65" y="338" dominant-baseline="central" fill="var(--node-text)">视线 −Z / 上 +Y / 右 +X</text></g>
+<g class="c-purple"><rect x="350" y="240" width="285" height="130" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="262" dominant-baseline="central" fill="var(--node-text)">§12 出图 RenderSettings</text><text class="ts" x="370" y="290" dominant-baseline="central" fill="var(--node-text)">camera = Option&lt;CameraId&gt;</text><text class="ts" x="370" y="314" dominant-baseline="central" fill="var(--node-text)">resolution = (宽, 高)</text><text class="ts" x="370" y="338" dominant-baseline="central" fill="var(--node-text-sub)">宽高比唯一来源，冲突按分辨率裁</text></g>
+<g><rect class="box" x="45" y="390" width="590" height="40" rx="12" stroke-width="0.5"/><text class="ts" x="340" y="410" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">物理→线性亮度唯一常量 1/50_000（仅 normalize=false）· exposure 乘 2^e · clipping 导出必写实际值</text></g>
+</svg>
+</body>
+</html>

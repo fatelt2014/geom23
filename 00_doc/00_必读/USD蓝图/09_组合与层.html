@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 组合与层</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 组合与层</h1>
+<p class="sub">§21 读：多文件多弧展平成一棵树并保留来源；写：永远单层单文件，不产生任何弧</p>
+<svg viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="40" width="285" height="200" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="62" dominant-baseline="central" fill="var(--node-text)">组合弧 · 强度 LIVRPS</text><text class="ts" x="65" y="90" dominant-baseline="central" fill="var(--node-text)">Local &gt; Inherits &gt; Variant &gt;</text><text class="ts" x="65" y="114" dominant-baseline="central" fill="var(--node-text)">Reference &gt; Payload &gt; Specialize</text><text class="ts" x="65" y="142" dominant-baseline="central" fill="var(--node-text)">同类多条：前面更强</text><text class="ts" x="65" y="166" dominant-baseline="central" fill="var(--node-text)">逐属性取最强 authored，禁逐分量混合</text><text class="ts" x="65" y="194" dominant-baseline="central" fill="var(--node-text-sub)">LayerOffset: out = offset + scale × in</text><text class="ts" x="65" y="218" dominant-baseline="central" fill="var(--node-text-sub)">弧循环 Fatal，深度上限 64</text></g>
+<g class="c-teal"><rect x="350" y="40" width="285" height="200" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="62" dominant-baseline="central" fill="var(--node-text)">读策略 · 全展平</text><text class="ts" x="370" y="90" dominant-baseline="central" fill="var(--node-text)">payload 立即加载全量</text><text class="ts" x="370" y="114" dominant-baseline="central" fill="var(--node-text)">未选变体取第一个 + 诊断</text><text class="ts" x="370" y="138" dominant-baseline="central" fill="var(--node-text)">over 只改属性元数据，不造新 prim</text><text class="ts" x="370" y="162" dominant-baseline="central" fill="var(--node-text)">class prim 不产节点，只作 inherits 源</text><text class="ts" x="370" y="186" dominant-baseline="central" fill="var(--node-text)">弧偏移导入时折进采样时间</text><text class="ts" x="370" y="214" dominant-baseline="central" fill="var(--node-text-sub)">Provenance 只读，默认不导出</text></g>
+<g class="c-amber"><rect x="45" y="260" width="590" height="100" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="282" dominant-baseline="central" fill="var(--node-text)">写策略 · 单层单文件</text><text class="ts" x="65" y="308" dominant-baseline="central" fill="var(--node-text)">必写 defaultPrim / upAxis / metersPerUnit；不写任何 reference / payload / variant / sublayer</text><text class="ts" x="65" y="334" dominant-baseline="central" fill="var(--node-text-sub)">若曾展平过引用，记 usd.info.composition.flattened —— 关系一旦导出就没了</text></g>
+<g><rect class="box" x="45" y="380" width="590" height="80" rx="12" stroke-width="0.5"/><text class="th" x="65" y="402" dominant-baseline="central" fill="var(--foreground)">Stage 增量字段（全部可选、默认为空）</text><text class="ts" x="65" y="426" dominant-baseline="central" fill="var(--foreground)">layers · collections · instancers · bag · bake（BakePolicy 不进文件）</text><text class="ts" x="65" y="448" dominant-baseline="central" fill="var(--muted-foreground)">metersPerUnit 冲突以最强层为准 · upAxis 冲突在导入转一次 · 导出恒 Z</text></g>
+</svg>
+</body>
+</html>

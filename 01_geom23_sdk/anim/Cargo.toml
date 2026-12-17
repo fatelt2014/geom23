@@ -1,0 +1,15 @@
+[package]
+name = "geom23-anim"
+description = "geom23 属性动画 SDK：按通道类型分离的 SoA 存储、静态/动态分层、关键帧两种布局、扁平变换缓冲 + 脏标记。零第三方依赖。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+
+[features]
+default = []
+
+[lints]
+workspace = true

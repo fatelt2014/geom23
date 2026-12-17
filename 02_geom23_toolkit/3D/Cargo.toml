@@ -1,0 +1,21 @@
+[package]
+name = "geom23-3d"
+description = "geom23 3D 工具包：场景图、网格、材质、动画与光照。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-render.workspace = true
+# 加速结构（BVH）：光追求交与视口拾取共用同一套树与遍历。
+geom23-bvh.workspace = true
+# 场景数据层（USD 语义，唯一真值）：场景树 / 变换树 / 几何池 / 材质图 / 相机 / 光。
+geom23-usd.workspace = true
+# USD 文件层（usda / usdz 读写）：toolkit 的 USD 导入导出走这里。
+geom23-usd-io.workspace = true
+# 贴图解码/编码（glTF、FBX 内嵌图片）复用 2D 侧实现，单向依赖，不反向。
+geom23-2d.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 方向契约</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 方向契约</h1>
+<p class="sub">§27 方向、坐标、绕序、UV、矩阵、转换点只有这一个出处，一律用 USD 原生定义</p>
+<svg viewBox="0 0 680 490" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="40" width="285" height="210" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="62" dominant-baseline="central" fill="var(--node-text)">世界系 = Stage 元数据</text><text class="ts" x="65" y="90" dominant-baseline="central" fill="var(--node-text)">右手系 +X×+Y=+Z · upAxis=Z</text><text class="ts" x="65" y="114" dominant-baseline="central" fill="var(--node-text)">1 单位 = 1 米，地面 Z=0 的 XY 面</text><text class="ts" x="65" y="138" dominant-baseline="central" fill="var(--node-text)">相机视线 −Z / 上 +Y / 右 +X</text><text class="ts" x="65" y="162" dominant-baseline="central" fill="var(--node-text)">灯沿局部 −Z 发射</text><text class="ts" x="65" y="186" dominant-baseline="central" fill="var(--node-text)">rotateXYZ ≡ Rz·Ry·Rx</text><text class="ts" x="65" y="210" dominant-baseline="central" fill="var(--node-text)">法线 n&apos; = normalize((M⁻¹)ᵀ n)</text><text class="ts" x="65" y="234" dominant-baseline="central" fill="var(--node-text-sub)">UV 左下原点 · NDC +Y 上 · 反向 Z</text></g>
+<g class="c-amber"><rect x="350" y="40" width="285" height="210" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="62" dominant-baseline="central" fill="var(--node-text)">角度与光照方向</text><text class="ts" x="370" y="90" dominant-baseline="central" fill="var(--node-text)">az 从 +X 绕 +Z 转向 +Y</text><text class="ts" x="370" y="114" dominant-baseline="central" fill="var(--node-text)">el 从 XY 面向 +Z 为正</text><text class="ts" x="370" y="138" dominant-baseline="central" fill="var(--node-text)">L = (cos el·cos az, cos el·sin az, sin el)</text><text class="ts" x="370" y="162" dominant-baseline="central" fill="var(--node-text)">传播方向 t = −L，取负只一次</text><text class="ts" x="370" y="186" dominant-baseline="central" fill="var(--node-text)">摆灯 rotateXYZ = (90°−el, 0, az)</text><text class="ts" x="370" y="210" dominant-baseline="central" fill="var(--node-text)">锥半角，从轴量起，默认 90°</text><text class="ts" x="370" y="234" dominant-baseline="central" fill="var(--node-text-sub)">阴影空间 bias 直接写世界米数</text></g>
+<g class="c-teal"><rect x="45" y="270" width="590" height="120" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="292" dominant-baseline="central" fill="var(--node-text)">四个唯一转换点（每类全仓只有一处）</text><text class="ts" x="65" y="318" dominant-baseline="central" fill="var(--node-text)">① 导入 Y-up→Z：Rx(+90°)，(x,y,z)→(x,−z,y)，同时 UV 翻 V</text><text class="ts" x="65" y="342" dominant-baseline="central" fill="var(--node-text)">② 导出反向：(x,y,z)→(x,z,−y)　③ 渲染后端 Vulkan 的 flip_y（仅裁剪 Y）　④ 图像行序 / V 二选一</text><text class="ts" x="65" y="374" dominant-baseline="central" fill="var(--node-text-sub)">每处必须写注释「唯一转换点：…全仓仅此一处」；禁在相机/着色器内改 up</text></g>
+<g><rect class="box" x="45" y="410" width="590" height="60" rx="12" stroke-width="0.5"/><text class="th" x="65" y="430" dominant-baseline="central" fill="var(--foreground)">验收三条同时成立</text><text class="ts" x="65" y="454" dominant-baseline="central" fill="var(--foreground)">(1,2,3) 转一圈回来误差 &lt;1e-6 · 太阳在 +Z 正上方时阴影无水平偏移 · 屏幕中心射线与世界前向 +Y 同向</text></g>
+</svg>
+</body>
+</html>

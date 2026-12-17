@@ -1,0 +1,32 @@
+[package]
+name = "geom23-engine"
+description = "geom23 引擎外壳：把 SDK 与各工具包装配成可运行的运行时。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+# 工具包全部可选：无头场景（MCP 服务、批量导出、协作服务端）不该被迫拖进 egui。
+# 门面 crate `geom23` 负责把用户选择的 feature 映射到这里。
+[features]
+default = []
+gpu = ["dep:geom23-gpu"]
+render = ["dep:geom23-render", "gpu"]
+ui = ["dep:geom23-ui", "render"]
+2d = ["dep:geom23-2d", "render"]
+3d = ["dep:geom23-3d", "2d"]
+audio = ["dep:geom23-audio"]
+video = ["dep:geom23-video", "audio", "render"]
+
+[dependencies]
+geom23-core.workspace = true
+geom23-platform.workspace = true
+geom23-gpu = { workspace = true, optional = true }
+geom23-render = { workspace = true, optional = true }
+geom23-ui = { workspace = true, optional = true }
+geom23-2d = { workspace = true, optional = true }
+geom23-3d = { workspace = true, optional = true }
+geom23-audio = { workspace = true, optional = true }
+geom23-video = { workspace = true, optional = true }
+
+[lints]
+workspace = true

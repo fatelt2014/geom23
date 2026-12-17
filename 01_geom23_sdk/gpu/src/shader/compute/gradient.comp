@@ -1,0 +1,24 @@
+#version 450
+
+// 冒烟内核：out[i] = in[i] * 2.0 + 1.0
+//
+// 为什么是这个式子：它**每一位都可精确复现**（乘 2 是改指数，加 1 在 |x| < 2^23 内不丢精度），
+// 所以 CPU 侧算出来的结果与 GPU 必须逐位相等——比对不需要「容差」这种会掩盖错误的词。
+//
+// 绑定与 `descriptor::BindingDesc::one(0/1, StorageBuffer)` 严格对应：
+// 布局声明改一位，这里也必须改，否则现象是「绑了但读回 0」。
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) readonly buffer Src {
+    float values[];
+} src;
+
+layout(set = 0, binding = 1) writeonly buffer Dst {
+    float values[];
+} dst;
+
+void main() {
+    uint index = gl_GlobalInvocationID.x;
+    dst.values[index] = src.values[index] * 2.0 + 1.0;
+}

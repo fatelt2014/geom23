@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 边界与并置文件</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 边界与并置文件</h1>
+<p class="sub">§24 一个量只有一条归属：USD 语义进 usda，引擎与编辑偏好进 sidecar，会话状态两边都不进</p>
+<svg viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="40" width="180" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="135" y="64" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">USD 语义 → usda</text><text class="ts" x="135" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">变换 · 几何</text><text class="ts" x="135" y="120" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">材质图 · 灯 · 相机</text><text class="ts" x="135" y="144" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">RenderSettings</text><text class="ts" x="135" y="180" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">唯一真值</text></g>
+<g class="c-amber"><rect x="250" y="40" width="180" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="340" y="64" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">我们的偏好 → sidecar</text><text class="ts" x="340" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">后期链 · AA / AI</text><text class="ts" x="340" y="120" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">采样数 · 质量档</text><text class="ts" x="340" y="144" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">变体选择</text><text class="ts" x="340" y="180" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">x.geom23.json 纯文本</text></g>
+<g class="c-teal"><rect x="455" y="40" width="180" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="545" y="64" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">会话状态 → 都不进</text><text class="ts" x="545" y="96" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">选中集 · gizmo</text><text class="ts" x="545" y="120" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">导航 Rig / Shot</text><text class="ts" x="545" y="144" text-anchor="middle" dominant-baseline="central" fill="var(--node-text)">面板布局 · 当前帧</text><text class="ts" x="545" y="180" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">只活在运行内存里</text></g>
+<g class="c-amber"><rect x="45" y="240" width="590" height="120" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="262" dominant-baseline="central" fill="var(--node-text)">Sidecar = 版本 + 关联哈希 + 五类内容</text><text class="ts" x="65" y="288" dominant-baseline="central" fill="var(--node-text)">usd=(path, [u8;32]) 哈希不符就拒绝加载，防止错配到另一个场景</text><text class="ts" x="65" y="312" dominant-baseline="central" fill="var(--node-text)">selection · mode · nav · post · render · composition</text><text class="ts" x="65" y="338" dominant-baseline="central" fill="var(--node-text-sub)">缺失 ⇒ 取默认，不许因缺 sidecar 拒绝打开 USD</text></g>
+<g><rect class="box" x="45" y="380" width="590" height="80" rx="12" stroke-width="0.5"/><text class="ts" x="65" y="402" dominant-baseline="central" fill="var(--foreground)">Pick 键只许 SdfPath + 元素序号；边存升序点对，禁 EdgeId（由面环派生，往返必变）</text><text class="ts" x="65" y="426" dominant-baseline="central" fill="var(--foreground)">原生保存 = 一个 usda + 一个 sidecar，不再发明第二套场景 JSON；不支持几何保留 typeName 进 bag</text><text class="ts" x="65" y="448" dominant-baseline="central" fill="var(--muted-foreground)">OCIO 配置记录但不应用，UI 必须显示「未应用」</text></g>
+</svg>
+</body>
+</html>

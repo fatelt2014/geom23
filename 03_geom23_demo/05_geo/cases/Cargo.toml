@@ -1,0 +1,58 @@
+﻿[package]
+name = "geom23-demo-geometry-pipeline"
+description = "geom23 几何管线案例：五十万立方体基线（静态合批 + 内置视口，默认 GPU）＋ 六条几何管线小案例 instanced..stream（实例化/合批/LOD/剔除/簇/预算换入）。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# `profile` feature 打开 `core::profile::scope`：六个小案例与主案例共用一把计时刻度，
+# 否则 `GEOM23_PROFILE` 打印的是各案例自己手搓的 `Instant`，横向没法对读。
+geom23-core = { workspace = true, features = ["profile"] }
+geom23-platform.workspace = true
+geom23-render.workspace = true
+# 相机 / 轨道控制器调 3D 工具包；立方体的顶点由本案例自己烘（不经 `Mesh`，省一半内存）。
+geom23-3d.workspace = true
+# 属性动画：浮动的九条通道组（SoA + 静态剥离 + 扁平变换缓冲 + 脏标记）。
+geom23-anim.workspace = true
+geom23-engine = { workspace = true, features = ["gpu", "ui", "render", "3d"] }
+geom23-demo-ui.workspace = true
+geom23-pipeline.workspace = true
+geom23-demo-light.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "geom23_demo_geometry_pipeline"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-demo-geometry-pipeline"
+path = "src/main.rs"
+
+# 六管线小案例（`src/cases.rs` 一个内核 + 六个薄壳）：参数化模型数量与每模型面数，
+# 默认总计 100 万面，每模型缓慢位移 / 旋转 / 缩放。各自独立开窗，便于逐条对读。
+[[bin]]
+name = "geom23-geom-instanced"
+path = "src/bin/instanced.rs"
+
+[[bin]]
+name = "geom23-geom-batched"
+path = "src/bin/batched.rs"
+
+[[bin]]
+name = "geom23-geom-lod"
+path = "src/bin/lod.rs"
+
+[[bin]]
+name = "geom23-geom-cull"
+path = "src/bin/cull.rs"
+
+[[bin]]
+name = "geom23-geom-meshlet"
+path = "src/bin/meshlet.rs"
+
+[[bin]]
+name = "geom23-geom-stream"
+path = "src/bin/stream.rs"

@@ -1,0 +1,12 @@
+[package]
+name = "geom23-audio"
+description = "geom23 音频工具包：解码、混音、时间线与输出。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+
+[lints]
+workspace = true

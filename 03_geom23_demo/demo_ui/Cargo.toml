@@ -1,0 +1,27 @@
+[package]
+name = "geom23-demo-ui"
+description = "geom23 案例覆盖层（demo_ui）：可拖动 / 可拉伸 / 可滚动的面板与 HUD。案例只交纯数据，控件由本 crate 画（今天 egui，明天 ArkUI 只换后端）。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+# 为什么单独成一个 crate：覆盖层是所有案例共用的「一张桌」，面板的窗壳（拖动 / 拉伸 / 滚轮 / 关闭）、
+# 像素通路（egui → CPU 缓冲 → 贴回窗口）、HUD 卡片只有一份。案例只交 `PanelSpec`（纯数据）+
+# 收 `Vec<Action>`，不再各自养一个 egui 会话、各写一套版式（`00_doc/00_必读/03_geom23 USD 规范.md`）。
+[dependencies]
+geom23-core.workspace = true
+geom23-platform.workspace = true
+# `Frame`（贴像素 / 报呈现区）在 engine；不开任何工具包 feature。
+geom23-engine.workspace = true
+# 只给 `composite`（把覆盖层并进软光栅帧）用；不要它就不该依赖 render。
+geom23-render.workspace = true
+# egui 后端：会话 + CPU 光栅。`egui` 是默认 feature；关掉后本 crate 只剩纯数据与像素合成，
+# 给 ArkUI 后端留位（`00_必读/06_egui使用与升级.md`：egui 只允许在 `ui/src/win/backend.rs` 出现）。
+geom23-ui = { workspace = true, optional = true }
+
+[features]
+default = ["egui"]
+egui = ["dep:geom23-ui", "geom23-ui/egui"]
+
+[lints]
+workspace = true

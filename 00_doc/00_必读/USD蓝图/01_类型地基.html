@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · 类型地基</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · 类型地基</h1>
+<p class="sub">§1 角色类型按语义决定变换规则；§2 值容器统一承载时间采样、插值域与色彩空间</p>
+<svg viewBox="0 0 680 474" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="90" width="285" height="310" rx="16" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="112" dominant-baseline="central" fill="var(--node-text)">§1 角色类型</text><text class="ts" x="65" y="132" dominant-baseline="central" fill="var(--node-text-sub)">同样宽度，语义与变换规则不同</text><line x1="65" y1="146" x2="310" y2="146" stroke="var(--node-border)" stroke-width="0.5"/><text class="ts" x="65" y="168" dominant-baseline="central" fill="var(--node-text)">Point3 → 受 M 作用，米</text><text class="ts" x="65" y="198" dominant-baseline="central" fill="var(--node-text)">Normal3 → 受 (M⁻¹)ᵀ，再归一</text><text class="ts" x="65" y="228" dominant-baseline="central" fill="var(--node-text)">Vector3 → 只受 M 的线性部分</text><text class="ts" x="65" y="258" dominant-baseline="central" fill="var(--node-text)">TexCoord2 → 永不变换，左下原点</text><text class="ts" x="65" y="288" dominant-baseline="central" fill="var(--node-text)">ColorLinear → 线性，可 &gt;1（HDR）</text><text class="ts" x="65" y="318" dominant-baseline="central" fill="var(--node-text)">AssetPath · Token · ScenePath</text><text class="ts" x="65" y="348" dominant-baseline="central" fill="var(--node-text-sub)">路径全舞台唯一，禁大小写重名</text><text class="ts" x="65" y="378" dominant-baseline="central" fill="var(--node-text-sub)">禁止裸 Vec3 跨层传递</text></g>
+<g class="c-amber"><rect x="350" y="90" width="285" height="310" rx="16" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="112" dominant-baseline="central" fill="var(--node-text)">§2 值容器</text><text class="ts" x="370" y="132" dominant-baseline="central" fill="var(--node-text-sub)">没写 ≠ 写了等于默认值</text><line x1="370" y1="146" x2="615" y2="146" stroke="var(--node-border)" stroke-width="0.5"/><text class="ts" x="370" y="168" dominant-baseline="central" fill="var(--node-text)">Animated&lt;T&gt;  Const / Samples</text><text class="ts" x="370" y="198" dominant-baseline="central" fill="var(--node-text)">Interp  Linear / Held，区间外钳端点</text><text class="ts" x="370" y="228" dominant-baseline="central" fill="var(--node-text)">Interpolation  四档插值域</text><text class="ts" x="370" y="252" dominant-baseline="central" fill="var(--node-text-sub)">Constant / Uniform / Vertex</text><text class="ts" x="370" y="274" dominant-baseline="central" fill="var(--node-text-sub)">FaceVarying = Σcounts（硬边 UV）</text><text class="ts" x="370" y="304" dominant-baseline="central" fill="var(--node-text)">Role  语义角色 → 变换与 USD 类型</text><text class="ts" x="370" y="334" dominant-baseline="central" fill="var(--node-text)">ColorSpace  Srgb / Linear / Raw</text><text class="ts" x="370" y="358" dominant-baseline="central" fill="var(--node-text-sub)">法线/粗糙度/金属度必须 raw</text><text class="ts" x="370" y="382" dominant-baseline="central" fill="var(--node-text-sub)">WrapMode  四档越界行为</text></g>
+<g><rect class="box" x="45" y="418" width="590" height="36" rx="12" stroke-width="0.5"/><text class="ts" x="340" y="436" text-anchor="middle" dominant-baseline="central" fill="var(--foreground)">任何可动画量都用 Animated&lt;T&gt;；可能缺失的字段必须是 Option&lt;T&gt;；未知枚举保留 Unknown(Token)</text></g>
+</svg>
+</body>
+</html>

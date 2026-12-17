@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>USD 蓝图 · UV 与贴图坐标</title>
+<style>
+:root{--background:#f7f8fa;--card:#ffffff;--muted:#eef1f5;--secondary:#eef1f5;--foreground:#1f2328;--muted-foreground:#5b6472;--card-foreground:#1f2328;--border:#d8dde5;--node-bg:#fff;--node-border:#d8dde5;--node-text:#1f2328;--node-text-sub:#5b6472}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:var(--background);font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--foreground)}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:13px;color:var(--muted-foreground);margin:0 0 18px}
+svg{width:100%;max-width:1000px;display:block;background:var(--card);border:1px solid var(--border);border-radius:12px}
+text{font-family:system-ui,"Microsoft YaHei",sans-serif}
+.t{font-size:14px}.ts{font-size:12px}.th{font-size:14px;font-weight:500}
+.box{fill:var(--secondary);stroke:var(--border)}
+.arr{stroke:var(--border);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:#eaf3ff;--node-border:#a9cdf7;--node-text:#12477f;--node-text-sub:#3e6b9e}
+.c-teal{--node-bg:#e7f7f4;--node-border:#9bd8cd;--node-text:#0d5f52;--node-text-sub:#3e8578}
+.c-amber{--node-bg:#fff5e2;--node-border:#f0d59a;--node-text:#7a5307;--node-text-sub:#98733a}
+.c-purple{--node-bg:#f3ecff;--node-border:#cbb6f2;--node-text:#5b2a94;--node-text-sub:#8364ad}
+.c-green{--node-bg:#eaf7ec;--node-border:#a9d9b1;--node-text:#175c28;--node-text-sub:#4a8559}
+.c-red{--node-bg:#ffeaea;--node-border:#f0b3b3;--node-text:#8c1d1d;--node-text-sub:#a85a5a}
+</style>
+</head>
+<body>
+<h1>USD 蓝图 · UV 与贴图坐标</h1>
+<p class="sub">§1 / §7 / §8 / §27.5 UV 是独立角色类型与 primvar：左下原点、不参与变换、经节点图读套号</p>
+<svg viewBox="0 0 680 600" xmlns="http://www.w3.org/2000/svg">
+<g class="c-blue"><rect x="45" y="40" width="285" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="62" dominant-baseline="central" fill="var(--node-text)">§1 类型地基 · TexCoord2</text><text class="ts" x="65" y="90" dominant-baseline="central" fill="var(--node-text)">左下原点 · U 右 V 上</text><text class="ts" x="65" y="114" dominant-baseline="central" fill="var(--node-text)">不参与任何变换（与 Vec2 分家）</text><text class="ts" x="65" y="138" dominant-baseline="central" fill="var(--node-text)">Role::TexCoord → 专属 USD 类型</text><text class="ts" x="65" y="162" dominant-baseline="central" fill="var(--node-text)">ColorSpace：Srgb / Linear / Raw</text><text class="ts" x="65" y="186" dominant-baseline="central" fill="var(--node-text-sub)">法线/粗糙度/金属度必须 Raw</text></g>
+<g class="c-teal"><rect x="350" y="40" width="285" height="180" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="62" dominant-baseline="central" fill="var(--node-text)">§7 几何 · primvar</text><text class="ts" x="370" y="90" dominant-baseline="central" fill="var(--node-text)">常见属性：st / st1 / color</text><text class="ts" x="370" y="114" dominant-baseline="central" fill="var(--node-text)">四档插值域：Constant / Uniform /</text><text class="ts" x="370" y="136" dominant-baseline="central" fill="var(--node-text)">Vertex / FaceVarying</text><text class="ts" x="370" y="160" dominant-baseline="central" fill="var(--node-text)">FaceVarying = Σcounts（硬边 UV）</text><text class="ts" x="370" y="186" dominant-baseline="central" fill="var(--node-text-sub)">indices 独立 = 逐角 UV 的正解</text></g>
+<g class="c-purple"><rect x="45" y="240" width="590" height="150" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="262" dominant-baseline="central" fill="var(--node-text)">§8.2 M12–M15 · 节点图读 UV 的四条硬规则</text><text class="ts" x="65" y="288" dominant-baseline="central" fill="var(--node-text)">M12 读 UV 必走 UsdPrimvarReader_float2，varname 决定哪套，不许硬编码 st</text><text class="ts" x="65" y="312" dominant-baseline="central" fill="var(--node-text)">M13 变换用 UsdTransform2D（USD 绕原点）— 我们绕中心 (0.5,0.5)，导出须折算</text><text class="ts" x="65" y="336" dominant-baseline="central" fill="var(--node-text)">M14 UsdUVTexture 关键输入逐项映射：file / st / sourceColorSpace / wrapS / wrapT / scale / bias / fallback</text><text class="ts" x="65" y="360" dominant-baseline="central" fill="var(--node-text)">M15 颜色空间只由 sourceColorSpace 决定，缺省按 raw，不猜 sRGB</text><text class="ts" x="65" y="380" dominant-baseline="central" fill="var(--node-text-sub)">节点链：Texture → Reader(varname=st) → Surface.inputs:diffuseColor.connect</text></g>
+<g class="c-amber"><rect x="45" y="410" width="285" height="150" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="65" y="432" dominant-baseline="central" fill="var(--node-text)">§8.4 UvTransform（4 字段）</text><text class="ts" x="65" y="458" dominant-baseline="central" fill="var(--node-text)">offset · tiling · rotation_deg</text><text class="ts" x="65" y="482" dominant-baseline="central" fill="var(--node-text)">channel：0=st / 1=st1</text><text class="ts" x="65" y="506" dominant-baseline="central" fill="var(--node-text)">绕中心 (0.5,0.5)，导出折算</text><text class="ts" x="65" y="530" dominant-baseline="central" fill="var(--node-text)">TextureAsset：space / wrap[2]</text><text class="ts" x="65" y="550" dominant-baseline="central" fill="var(--node-text-sub)">fallback / scale / bias 归贴图，非变换</text></g>
+<g class="c-green"><rect x="350" y="410" width="285" height="150" rx="12" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/><text class="th" x="370" y="432" dominant-baseline="central" fill="var(--node-text)">§27.5 唯一转换点 · 翻 V</text><text class="ts" x="370" y="458" dominant-baseline="central" fill="var(--node-text)">导入 Y-up→Z 同时翻 V</text><text class="ts" x="370" y="482" dominant-baseline="central" fill="var(--node-text)">导出反向翻回，USD 往返不翻</text><text class="ts" x="370" y="506" dominant-baseline="central" fill="var(--node-text)">px[0] 为 V=0 行（image_row0_is_bottom）</text><text class="ts" x="370" y="530" dominant-baseline="central" fill="var(--node-text)">Vulkan flip_y 只翻裁剪 Y</text><text class="ts" x="370" y="550" dominant-baseline="central" fill="var(--node-text-sub)">验收：st_never_flipped · facevarying_roundtrip</text></g>
+<g><rect class="box" x="45" y="574" width="590" height="16" rx="8" stroke-width="0.5"/></g>
+</svg>
+</body>
+</html>

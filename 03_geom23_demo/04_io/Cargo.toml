@@ -1,0 +1,33 @@
+[package]
+name = "geom23-demo-model-io"
+description = "模型 IO 段：USD / FBX / glTF 2.0 / OBJ 四格式的导入、导出与往返自检，以及「导入导出面板」案例（八颗按钮，点导出 / 导入弹系统的文件夹选择框）。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 颜色与 `Result`（案例壳填底色、报错）。
+geom23-core.workspace = true
+# 编解码真身（obj / gltf / fbx 含材质与基色贴图）与 RawMesh 容器都在 3D 工具包。
+geom23-3d.workspace = true
+# 舞台 → `.usda` 的导出入口（§15「舞台是唯一真值」）：数据层 + IO 层各一个。
+geom23-usd.workspace = true
+geom23-usd-io.workspace = true
+# 开窗与帧循环（`App` / `Frame` / `runner` / `EngineConfig`）。
+geom23-engine.workspace = true
+# 覆盖层：「导入导出面板」的窗壳、按钮网格、贴层像素全在 demo_ui，案例只交 `PanelSpec`。
+geom23-demo-ui.workspace = true
+# 系统的文件夹选择框（`dialogs::pick_folder`）与父窗口句柄（`NativeHandle`）。
+geom23-platform.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "geom23_demo_model_io"
+path = "lib.rs"
+
+# 模型导入导出案例（`example/model_io/`）：一扇「导入导出面板」，八颗按钮。
+[[bin]]
+name = "geom23-demo-model-io"
+path = "example/model_io/main.rs"

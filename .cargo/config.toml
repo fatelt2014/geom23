@@ -1,0 +1,29 @@
+# 本文件只放「与机器无关」的配置。
+# 交叉编译用的链接器写在 tools/ 下的包装脚本里，靠环境变量 OHOS_NDK 定位 NDK，
+# 因此仓库里不出现任何绝对路径，拷到别的机器上依然可用。
+
+# ---------------------------------------------------------------------------
+# 依赖来源：只用仓库里的 vendor/，不访问 crates.io
+# ---------------------------------------------------------------------------
+#
+# 这条是「入库」从注释变成事实的关键：只要它在，构建期就不会去网上下任何东西。
+# 唯一允许的三方依赖是 egui 及其锁定闭包（版本以 Cargo.lock 为准），
+# 代码也一并在 vendor/ 里，见 00_doc/00_必读/04_架构与依赖规则.md 第 5 节。
+#
+# 要临时加一个包（原则上不允许）：注释掉下面两节，加完再跑 `cargo vendor` 把源码补进 vendor/。
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
+
+# 默认离线：任何需要联网才能完成的动作直接失败，而不是悄悄下载。
+# 断网/内网环境本来就是这个状态，与其让它在制裁时才暴露，不如平时就红。
+[net]
+offline = true
+
+[target.aarch64-unknown-linux-ohos]
+linker = "tools/ohos-clang-aarch64.cmd"
+
+[target.x86_64-unknown-linux-ohos]
+linker = "tools/ohos-clang-x86_64.cmd"

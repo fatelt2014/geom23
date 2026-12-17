@@ -1,0 +1,97 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    timeCodesPerSecond = 24
+    framesPerSecond = 24
+    startTimeCode = 0
+    endTimeCode = 0
+)
+
+def Xform "World"
+{
+    def Xform "Looks"
+    {
+    }
+    def Xform "Assets"
+    {
+    }
+    def Xform "Lights"
+    {
+        def DistantLight "Sun"
+        {
+            color3f inputs:color = (1, 0.90154934, 0.81184626)
+            float inputs:intensity = 0.8541667
+            float inputs:exposure = 0
+            bool inputs:normalize = 1
+            float inputs:diffuse = 1
+            float inputs:specular = 1
+            float inputs:angle = 0.53
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+            double3 xformOp:translate = (0, 0, 0)
+            quatf xformOp:orient = (0.8811196, 0.36497167, 0.11507511, 0.27781588)
+        }
+        def SphereLight "m"
+        {
+            color3f inputs:color = (1, 0.79129803, 0.5711249)
+            float inputs:intensity = 1.1
+            float inputs:exposure = 0
+            bool inputs:normalize = 1
+            float inputs:diffuse = 1
+            float inputs:specular = 1
+            float inputs:radius = 4
+            bool inputs:treatAsPoint = 0
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            double3 xformOp:translate = (0, 0, 4.4)
+            float3 xformOp:rotateXYZ = (0, 0, 0)
+        }
+        def SphereLight "m_2"
+        {
+            color3f inputs:color = (0.70837593, 0.83076996, 1)
+            float inputs:intensity = 1.4
+            float inputs:exposure = 0
+            bool inputs:normalize = 1
+            float inputs:diffuse = 1
+            float inputs:specular = 1
+            float shaping:cone:angle = 26
+            float shaping:cone:softness = 0.5
+            float inputs:radius = 6
+            bool inputs:treatAsPoint = 0
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            double3 xformOp:translate = (3.4, -2.8, 4.2)
+            float3 xformOp:rotateXYZ = (35, 0, 225)
+        }
+        def RectLight "m_3"
+        {
+            color3f inputs:color = (0.63759696, 0.79129803, 1)
+            float inputs:intensity = 0.9
+            float inputs:exposure = 0
+            bool inputs:normalize = 1
+            float inputs:diffuse = 1
+            float inputs:specular = 1
+            float inputs:width = 3.2
+            float inputs:height = 2.4
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+            double3 xformOp:translate = (-4.6, 0.4, 3.2)
+            float3 xformOp:rotateXYZ = (66, 0, -70)
+        }
+        def DomeLight "SkyDome"
+        {
+            color3f inputs:color = (0.152, 0.19, 0.247)
+            float inputs:intensity = 1
+            float inputs:exposure = 0
+            bool inputs:normalize = 1
+            float inputs:diffuse = 1
+            float inputs:specular = 1
+        }
+    }
+    def Xform "Cameras"
+    {
+    }
+    def RenderSettings "Render"
+    {
+        int2 resolution = (1920, 1080)
+    }
+}
+

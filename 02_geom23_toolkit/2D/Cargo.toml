@@ -1,0 +1,13 @@
+[package]
+name = "geom23-2d"
+description = "geom23 2D 工具包：矢量图形、路径填充、文字排版。"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23-core.workspace = true
+geom23-render.workspace = true
+
+[lints]
+workspace = true

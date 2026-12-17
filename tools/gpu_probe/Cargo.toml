@@ -1,0 +1,24 @@
+[package]
+name = "gpu_probe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "geom23 GPU 通路读数工具：实例 → 设备 → surface → 交换链，逐段打印实驱动读数。"
+publish = false
+
+[[bin]]
+name = "gpu_probe"
+path = "src/main.rs"
+
+[dependencies]
+geom23-core.workspace = true
+geom23-gpu.workspace = true
+geom23-render.workspace = true
+geom23-3d.workspace = true
+geom23-engine.workspace = true
+geom23-anim.workspace = true
+geom23-platform.workspace = true
+
+[lints]
+workspace = true
+
