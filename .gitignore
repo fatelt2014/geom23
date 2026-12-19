@@ -22,6 +22,8 @@ Thumbs.db
 .DS_Store
 # AI 代理临时文件（截图 / 日志，用完即删）
 /temporary_files/
+# 本地测试草稿台（单测抄本 / 试验文件，不入库）
+/test/
 
 # 打包产物（release/ 由 cargo build --release 生成）
 /release/
