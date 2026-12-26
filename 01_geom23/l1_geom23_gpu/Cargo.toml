@@ -1,0 +1,16 @@
+[package]
+name = "geom23_gpu"
+description = "geom23 GPU 内核：Vulkan / GLES 手写 FFI、SPIR-V、compute 降噪与交换链。零第三方依赖。"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23_contracts = { path = "../l0_geom23_contracts" }
+
+[lints.rust]
+# workspace 定的是 forbid(unsafe_code)；GPU 内核与平台层一样必须手写 Vulkan / GL FFI，
+# 故显式重写为 deny，并把 unsafe 范围收窄到 ffi / gles / 句柄模块（模块级 #[allow(unsafe_code)]）。
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"

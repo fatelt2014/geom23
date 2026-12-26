@@ -1,0 +1,24 @@
+[package]
+name = "geom23_ui_scene"
+description = "geom23 调度与粘合层：Canvas2D / Viewport3D 承载、输入仲裁与捕获、图层合成顺序"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 设计依据 `00_doc/需求与目标/01_设计方案.md`「调度与粘合 · l3_geom23_ui_scene
+# Canvas2D / Viewport3D：输入仲裁/捕获/合成」，以及 `00_doc/00_契约.md` §5 `input_capture`
+# 的原话：「架构图 `l3_geom23_ui_scene` 的「输入仲裁 / 捕获」就是本模块」。
+#
+# 本层只认契约：`input_capture`（仲裁器形状与去向）、`layer`（图层树 / LayerHost /
+# LayerContent / RootPolicy）、`hit`（命中结果）、`frame`（FrameCtx / DirtySet）。
+# Canvas2D 与 Viewport3D 的**内容**由上层以 `Box<dyn LayerContent>` 注入（scene2d / scene3d /
+# ui 各自实现），本层不认识具体场景类型，所以**不依赖** scene2d / scene3d / ui / render /
+# kernel：依赖方向只向下（`00_doc/00_契约.md` §6）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+# 共享数学内核：Viewport3D 的射线单位化走 `geom23_math::mat::normalize`（不自留公式）。
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

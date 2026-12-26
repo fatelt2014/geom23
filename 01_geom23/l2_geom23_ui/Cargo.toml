@@ -1,0 +1,23 @@
+[package]
+name = "geom23_ui"
+description = "geom23 界面层：组件树 / 状态 / 布局 / 事件 / 手势 / 绘制列表 / 过渡动画 / 长列表，对齐 ArkUI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只依赖契约层、共享数学内核与动画层（`ui.md` §12）。
+# `geom23_num` 在 workspace 里还不存在；`geom23_math` 只用于矩形求交的唯一实现
+# （`geom23_math::vec2::intersect_rect`，本层不再自写交叠公式）；`geom23_text` / `geom23_image` /
+# `geom23_platform` 的接缝都在契约里（`TextMeasure` / `PixelBufferHandle` / `input`）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+
+# 过渡曲线由 `geom23_anim` 算，本层不重复实现缓动公式（`ui.md` §10）。
+geom23_anim = { path = "../l1_geom23_anim" }
+# 主题色 sRGB → 线性直通复用 `geom23_image::transfer::srgb_to_linear`（不重写传递函数）。
+geom23_image = { path = "../l1_geom23_image" }
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "geom23_anim"
+description = "geom23 动画：时间码 / 关键帧曲线 / 轨道 / 片段 / 驱动 / 烘焙 / 求值，零第三方依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 契约层：anim / playback / curve 的交换类型与 trait（§10-12「一个名词一处定义」）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+
+# 数值：缓动、贝塞尔、四元数 slerp 都在 math，本 crate 不重复实现（动画.md §3「不要重复造轮子」）。
+# 动画.md §10 列的是 geom23_num，v3 尚未建 l1_geom23_num，数值统一取 geom23_math。
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

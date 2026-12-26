@@ -1,0 +1,18 @@
+[package]
+name = "geom23_usd"
+description = "geom23 USD 层：stage / prim / attr / compose / time / schema / notify / convert，纯 Rust 骨架"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只依赖契约层与数学库（`usd.md` §9）。**不**依赖 mesh / scene3d / render / kernel / image：
+# 网格数据类型的互转放在 `geom23_mesh` 的 convert 模块（`usd.md` §10）。
+# OpenUSD 用 Rust 自研实现（`usd.md` §3 已定方案 B），不绑定官方 C++ 库，
+# 也不引入第三方 crate（`00_doc/需求与目标/02_安全性保障.md` 的零三方底线）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

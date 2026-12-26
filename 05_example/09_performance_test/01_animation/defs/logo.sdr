@@ -1,0 +1,20 @@
+# geom23 着色器定义（Sdr-lite）——迁自 V2 `03_product/shader/defs/logo.sdr`
+#
+# 这一份配 `geom23Logo`：基色贴图 `logotexture.png`（相对仓库根路径），数值基色白（贴图逐像素覆写），
+# 金属度 0 / 粗糙度 0.5 / 不自发光 / 不透明。参数名对齐 `UsdPreviewSurface` 输入口径；
+# `base_color_map` 按 V3 `l5_geom23_io::sdr_io` 语法（`asset "路径"`）。
+#
+# 读法（V3）：引擎 `geom23_studio::stage::sdr::load_defs`（`GEOM23_SHADER_DIR` → cwd/exe 祖先下的
+# `05_example/09_performance_test/01_animation/defs` / `01_animation/defs` / `05_example/09_performance_test/06_shader/defs` / `defs`）。
+
+id = "geom23Logo"
+sourceAsset = "05_example/09_performance_test/01_animation/defs/logo.sdr"
+subIdentifier = "inputs"
+
+[inputs]
+base_color = color3f (1, 1, 1)
+emissive = color3f (0, 0, 0)
+metallic = float 0
+roughness = float 0.5
+base_color_map = asset "05_example/09_performance_test/01_animation/07_assets/logotexture.png"
+opacityThreshold = float 0.0

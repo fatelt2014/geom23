@@ -1,0 +1,28 @@
+[package]
+name = "geom23_platform"
+description = "geom23 平台适配层：把鸿蒙 / Windows / macOS / Linux 的原生能力翻译成契约里的 Stable 接口"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 依赖集合按 `平台适配.md` §10：只依赖契约层，后端手写 FFI，零第三方
+#（`00_doc/需求与目标/02_安全性保障.md` 的底线；`01_设计方案.md`：能力层只依赖 contracts，彼此零依赖）。
+# 2026-12-25 裁定：摘掉无调用点的 `geom23_math`。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+
+[features]
+default = []
+# 交叉编译时强制开启某个后端；默认由编译目标自动判定（见 `src/lib.rs`）。
+ohos = []
+windows = []
+macos = []
+linux = []
+
+[lints.rust]
+# workspace 定的是 forbid(unsafe_code)，而平台层必须手写 FFI（零第三方依赖，§10），
+# forbid 无法在文件级放开，Cargo 也不允许 `lints.workspace = true` 与覆盖并存，故在此显式重写。
+# 范围收窄到后端：只有 `01_backend/{01_ohos,02_windows,03_macos,04_linux}` 四个模块挂
+# `#[allow(unsafe_code)]`，公共层仍是 deny（写错就编译不过）。
+unsafe_code = "deny"

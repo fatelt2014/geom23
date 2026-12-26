@@ -1,0 +1,26 @@
+[package]
+name = "geom23-example-ui-components"
+description = "UI 控件总览（V2 21_ui_components 迁移版）：V3 架构下的 21_ui_components——案例侧只写声明（main 启动链 / shell 壳 / config 状态与代码模板 / style 样式表 / layout 声明式页面），实现全在引擎 geom23_studio（10_ui 声明层 + 11_showcase 展示层，只依赖 01_geom23）；一扇窗里顶部 UI库 / 3D / 2D 三页签：左侧组件树 + 右侧逐项详情（名称 + 交互演示 + ArkUI 用法代码 + 一键复制），3D 页签挂 01_animation 舞台、2D 页签挂 10_graphic_2d 画面。"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# 案例侧只依赖引擎 `geom23_studio`；3D / 2D 页签复用兄弟案例库暴露的声明（舞台 `build_stage` / 画面 `scene`），
+# 不另抄一份场景与图形清单，也不直接依赖 SDK。
+[dependencies]
+geom23_studio = { path = "../../../03_engine/00_studio" }
+geom23-example-animation = { path = "../01_animation" }
+geom23-example-graphic-2d = { path = "../10_graphic_2d" }
+
+[lints]
+workspace = true
+
+# 库目标：只暴露控件目录页面声明（`layout::build`）与状态（`config::Catalog`）。
+[lib]
+name = "geom23_example_ui_components"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-example-ui-components"
+path = "src/main.rs"

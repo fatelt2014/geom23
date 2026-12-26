@@ -1,0 +1,16 @@
+[package]
+name = "coverage"
+description = "geom23 探针覆盖率：02_API 全量 vs api_probe 实有探针的差集，未覆盖的给分类与模板"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+
+# 依赖 01_api_probe 的库（不是 bin）：清单只能有一份，两份就会漂。
+[dependencies]
+api_probe = { path = "../01_api_probe" }
+# 02_API 清单扫描走契约 `FileSystem`（平台沙箱实现），工具不直碰 `std::fs`。
+geom23_platform = { path = "../../../../01_geom23/l1_geom23_platform" }
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,26 @@
+[package]
+name = "api_probe"
+description = "geom23 家族 API 探针：每个 API 一行，打耗时与成败；只认 name + ns + ok，不认场景"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+
+# 反向依赖 SDK：工具可以读 SDK，SDK 永远不知道工具存在。
+# 这一条就是「删除测试」的落点——删掉整个 03_engine/00_studio/04_tools，01_geom23 照常编译。
+[dependencies]
+geom23_math = { path = "../../../../01_geom23/l1_geom23_math" }
+# 读数上报走契约 `Diagnostics`，不是工具自造的读数结构。
+geom23_contracts = { path = "../../../../01_geom23/l0_geom23_contracts" }
+
+# 库给 02_api_bench / 03_coverage 复用清单；bin 是给人跑的那条命令。
+[lib]
+name = "api_probe"
+path = "src/lib.rs"
+
+[[bin]]
+name = "api_probe"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"

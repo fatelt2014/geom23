@@ -1,0 +1,17 @@
+[package]
+name = "geom23_mesh"
+description = "geom23 网格与建模层：数据 / 拓扑 / 选择 / 变换 / 建模工具 / 雕刻 / 基本体，零第三方依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只依赖契约层与数学库（`网格.md` §10）；`geom23_num` 尚未建立，数值核暂用 `geom23_math`。
+# 不依赖 scene3d / render / kernel，也不引入 rayon 之类第三方 crate
+# （`00_doc/需求与目标/02_安全性保障.md` 的零三方底线）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "api_bench"
+description = "geom23 API 基准：按批采样，出 p50 / p99，看均值之外的抖动"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+
+# 复用 01_api_probe 的清单与量法口径：清单只能有一份。
+[dependencies]
+api_probe = { path = "../01_api_probe" }
+# 读数上报走契约 `Diagnostics`（与 api_probe 共用同一实现）。
+geom23_contracts = { path = "../../../../01_geom23/l0_geom23_contracts" }
+
+[lints.rust]
+unsafe_code = "forbid"

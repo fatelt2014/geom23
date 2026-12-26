@@ -1,0 +1,24 @@
+[package]
+name = "geom23-example-import-model"
+description = "导入 glTF 模型出图案例（V2 02_import_modle 迁移版 → 05_example/09_performance_test/02_import_model）：V3 架构下的声明式案例——案例侧只写声明（main 启动链 / shell 壳 / stage 舞台），实现全在引擎 geom23_studio（03_engine/00_studio，只依赖 01_geom23）；把 07_assets 里的 glTF 模型读成 USD 舞台真值（归一化 2 m、贴图派生），补石膏地台 + 三盏灯（平行主光 / 穹顶 / 矩形柔光板）+ 轨道相机，接性能面板（D3）与右上角「导出 USD 场景…」按钮面板（系统另存为），开窗导出 release/import_model.usda、首帧落 release/import_model.png。"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# 案例侧只依赖引擎 `geom23_studio`（`03_engine/00_studio`）；引擎依赖 01_geom23 SDK
+# （contracts / mesh / image / io / soft / usd / platform …），案例不直接吃 SDK、不碰窗口与 USD 装配。
+[dependencies]
+geom23_studio = { path = "../../../03_engine/00_studio" }
+
+[lints]
+workspace = true
+
+# 库目标：只暴露舞台声明（`stage::build_stage_default` / `stage::build_stage`）。
+[lib]
+name = "geom23_example_import_model"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-example-import-model"
+path = "src/main.rs"

@@ -1,0 +1,25 @@
+[package]
+name = "geom23_scene2d"
+description = "geom23 2D 场景层：显示树 / 路径运算 / 图层内容 / 组合流程 / 缓存 / 绘制列表"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# `2d场景.md` §11：L0 契约 + L1 math / image / text / anim。
+# 本期真调用点：contracts（类型与 `AffineTransform`）、math（仿射矩阵构造、贝塞尔求值与紧包围盒、
+# 矩形并交——公式的唯一真值在数学库，本层只组装）、image（缓冲与混合）、text（排版结果句柄）。
+# `geom23_anim` 骨架期没有调用点（动画求值在 kernel 的 AnimTick 阶段推进后再取时间），先不声明空依赖。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+geom23_image = { path = "../l1_geom23_image" }
+geom23_text = { path = "../l1_geom23_text" }
+
+[dev-dependencies]
+# 集成测试要一个真字体：用 text 的测试夹具（内存里拼的最小 TrueType），
+# 只在测试与示例构建里开这个特性，生产构建不带夹具。
+geom23_text = { path = "../l1_geom23_text", features = ["test-fonts"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+[package]
+name = "geom23_scene3d"
+description = "geom23 3D 场景层：节点树 / 变换 / 对象绑定 / 包围盒 / 变化收集 / 拾取 / 渲染视图，五期模块已全部实现"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# `3d场景.md` §12：L0 契约 + L1 usd / mesh / anim 与数值计算。
+# 本期真调用点：contracts（`CameraParams` / `LightKind` / `LightIntensity` / `BBox3D` /
+# `AffineTransform` / `mesh::Mesh`）、math（`bbox::from_points` / `bbox::union`）、
+# usd（`SdfPath` 作为 USD 节点引用）。
+# 网格数据类型住在契约层（`l1_geom23_usd/usd.md` §11），所以不必依赖 `geom23_mesh`；
+# 网格编辑仍然只在 `geom23_mesh` 里。
+# `geom23_anim` 与 `geom23_num` 骨架期没有调用点（动画求值在 kernel 的时间阶段取，
+# 拾取求交等期四），先不声明空依赖，见 lib.rs 的交接提醒。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+geom23_usd = { path = "../l1_geom23_usd" }
+
+[lints]
+workspace = true

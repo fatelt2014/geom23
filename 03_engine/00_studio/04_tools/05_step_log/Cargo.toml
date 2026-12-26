@@ -1,0 +1,16 @@
+[package]
+name = "step_log"
+description = "geom23 步骤耗时小工具：StepLog 打点（名称 / 毫秒 / 成败）+ 终端表格 + 原始读数聚合（中位数 / 均值）"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+
+# 零三方依赖：只「数毫秒 + 印表格」；上报口复用契约 `Diagnostics`（不另造读数名词）。
+[dependencies]
+geom23_contracts = { path = "../../../../01_geom23/l0_geom23_contracts" }
+# `--file` 读数走契约 `FileSystem::read`（平台沙箱实现），工具不直碰 `std::fs`。
+geom23_platform = { path = "../../../../01_geom23/l1_geom23_platform" }
+
+[lints.rust]
+unsafe_code = "forbid"

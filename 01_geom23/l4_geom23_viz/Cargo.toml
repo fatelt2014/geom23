@@ -1,0 +1,18 @@
+[package]
+name = "geom23_viz"
+description = "geom23 科学数据可视化层（l4）：VTK 口径的数据集 / 过滤器 / 查找表 / 映射 / 角色 / 处理流程 / 场景装配（设计见 科学数据可视化.md）"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+geom23_scene3d = { path = "../l2_geom23_scene3d" }
+
+[dev-dependencies]
+geom23_mesh = { path = "../l1_geom23_mesh" }
+
+[lints]
+workspace = true

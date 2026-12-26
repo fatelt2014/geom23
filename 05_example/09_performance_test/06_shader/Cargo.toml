@@ -1,0 +1,24 @@
+[package]
+name = "geom23-example-shader"
+description = "五个球 · 五张材质（V2 06_shader 迁移版）：V3 架构下的 06_shader——案例侧只写声明（main 启动链 / shell 壳 / stage 舞台 / shader 名字），实现全在引擎 geom23_studio（03_engine/00_studio，只依赖 01_geom23）；真窗口跑三维路径追踪视口、可旋转/推拉相机、出图并导出 USD（release/glow_cube.usda）。"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# 案例侧（product 侧的应用）只依赖引擎 `geom23_studio`（`03_engine/00_studio`）：
+# 引擎依赖 01_geom23 SDK（contracts / mesh / soft / usd / image / platform …），案例不直接吃 SDK、不碰窗口与 USD 装配。
+[dependencies]
+geom23_studio = { path = "../../../03_engine/00_studio" }
+
+[lints]
+workspace = true
+
+# 库目标：只暴露舞台声明（`stage::build_stage`）与着色器名字（`shader`），供其它案例挂载同一份舞台。
+[lib]
+name = "geom23_example_shader"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-example-shader"
+path = "src/main.rs"

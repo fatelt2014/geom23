@@ -1,0 +1,54 @@
+[package]
+name = "geom23_studio"
+description = "geom23 引擎（product 侧）：二维声明式展示壳——声明式画面（Canvas / Shapes / Shape / Stroke / Paint / draw / InfiniteCanvas）+ Windows 真窗口帧循环 + 合成上屏 + 性能面板登记；案例侧只写声明，实现全在这里，只依赖 01_geom23 SDK。"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# 引擎依赖口径（`00_doc/AI协作/00_AI代理规则契约.md`）：`03_engine` 只依赖 `01_geom23`，且只吃公开入口：
+# - `geom23_contracts`：Color4 / Point2D / Rect2D / PathDesc / StrokeStyle / AffineTransform / 输入与窗口契约；
+# - `geom23_editor`：2D 编辑辅助叠加树（选中框 / 8 把手 / 参考线）由 SDK 统一折算屏幕矩形；
+# - `geom23_geom2d`：图形几何（五角星 / 圆角矩形 / 圆 / 圆角正多边形 / 直线）；
+# - `geom23_scene2d`：2D 显示树 / 矢量光栅化 / 组合 / 隔离组缓存（`composite_cached`）；
+# - `geom23_image`：线性 → sRGB 传递函数 / 像素混合（`blend::over_pixel`、`composite::composite_over_at`）、PNG 编码（快照落盘）；
+# - `geom23_anim`：时间码采样曲线（`bake::curve_from_samples`）与舞台循环帧号（`playback::loop_frame`）；
+# - `geom23_platform`：Windows 真窗口（`WindowsHost::open / pump / present`）与 Surface 租约（`SurfaceLease::logical_extent`）；
+#   事件收集器（`event_queue::{QuietWindowEvents, EventCollector}`）、系统字体候选与读字节（`fonts`）、
+#   契约 fs 落盘（`fs::SandboxFs`）；性能面板还用它：`diagnostics::DiagnosticsTable` 步骤打点、`process` 读数；
+# - `geom23_text`：性能面板的文字——整形与折行排版（`shaping::FontShaper` + `layout::layout_with`）、`FontData` 解析；
+# - `geom23_scene2d`：2D 显示树 / 矢量光栅化 / 组合 / 隔离组缓存（`composite_cached`）/ 字形图集（`glyph::GlyphAtlas`）；
+# - `geom23_kernel`：帧驱动（`frame::FrameDriver` 串行八阶段）、滑窗分位统计（`stats::{Dist, Window}`）；
+# - `geom23_render`：上屏显示编码（`presenter::{encode_srgb, EncodeDepth, FrameView}`，4096 级查表并行）；
+# - `geom23_ui`：Ant Design 主题 token / 调色板（`ui::antd`）、界面层公共件；
+# - `geom23_mesh`：三维舞台的球体网格（`sphere::build`）；
+# - `geom23_soft`：三维视口渲染（`path::render` 路径追踪：多方向光 + 随机透明）；
+# - `geom23_usd`：三维舞台导出 `.usda`（Stage / UsdMesh / Xformable / camera / material / light）；
+# - `geom23_plot`：数据绘图展示（`05_charts/`）的图表声明与 `ChartScene` / SVG 导出（`Chart` / `AxisSpec` / `Theme` …）。
+[dependencies]
+geom23_anim = { workspace = true }
+geom23_contracts = { workspace = true }
+geom23_editor = { workspace = true }
+geom23_geom2d = { workspace = true }
+geom23_gpu = { workspace = true }
+geom23_image = { workspace = true }
+geom23_io = { workspace = true }
+geom23_kernel = { workspace = true }
+geom23_math = { workspace = true }
+geom23_mesh = { workspace = true }
+geom23_platform = { workspace = true }
+geom23_plot = { workspace = true }
+geom23_render = { workspace = true }
+geom23_scene2d = { workspace = true }
+geom23_scene3d = { workspace = true }
+geom23_soft = { workspace = true }
+geom23_text = { workspace = true }
+geom23_ui = { workspace = true }
+geom23_usd = { workspace = true }
+
+[dev-dependencies]
+# 面板落笔单测用 `geom23_text::tests_support::tiny_font()`（内存拼的最小 TrueType，只在测试构建开）。
+geom23_text = { workspace = true, features = ["test-fonts"] }
+
+[lints]
+workspace = true

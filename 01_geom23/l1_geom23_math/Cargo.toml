@@ -1,0 +1,17 @@
+[package]
+name = "geom23_math"
+description = "geom23 图形数学：数组 / 线代 / 统计 / 随机 / 三维变换，零第三方依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只取 contracts 的 base 通用量（Quat / Color4 / BBox3D 等），保持"一个名词一处定义"。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+# 运行时分发（P5-B，2026-12-26 用户拍板）：唯一第三方依赖，仅用于给渲染热路径生成
+# AVX-512/AVX2 多版本；宏展开不改写库源码的 `#![forbid(unsafe_code)]` 口径。
+multiversion = "0.8"
+
+[lints]
+workspace = true

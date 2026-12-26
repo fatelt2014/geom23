@@ -1,0 +1,23 @@
+[package]
+name = "geom23-example-charts"
+description = "数据绘图案例（05_example/03_charts/01_charts）：围绕 geom23_plot 的两个案例——最小案例（一条 y = sin(x) 曲线，只导出一张图 minimal.svg）与综合案例（2×3 六面板综合图：多条折线 + 峰值标注 / 散点拟合 / 对数坐标 / 分组柱状 / 双纵轴 / 三维螺旋线）；案例侧只写声明（数据 + 图表配置），窗口 / 光栅化 / 读数 / 三维拖动 / 导出全在引擎 geom23_studio::charts。"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# 案例侧只依赖引擎 `geom23_studio`（`03_engine/00_studio`，含数据绘图运行时与 `geom23_plot` 声明类型再导出）；
+# 引擎依赖 01_geom23 SDK。案例不直接吃 SDK、不碰窗口 / 像素 / 文件系统。
+[dependencies]
+geom23_studio = { path = "../../../03_engine/00_studio" }
+
+[lints]
+workspace = true
+
+[lib]
+name = "geom23_example_charts"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-example-charts"
+path = "src/main.rs"

@@ -1,0 +1,22 @@
+[package]
+name = "geom23_svg"
+description = "geom23 SVG 层：XML/SVG 解析 / DOM / 样式 / 单位 / 路径几何 / 绘制与效果描述 / 唯一 SVG 序列化，零第三方依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只依赖契约层与共享内核（`svg.md` §8：contracts + math + 共享 2D 几何内核 geom2d）；
+# 本层**不向上依赖** L2 场景层，也不依赖其它能力 crate。
+# 不引入 quick-xml / roxmltree / svgtypes 之类第三方 crate
+#（`00_doc/需求与目标/02_安全性保障.md` 的零三方底线）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+# 共享 2D 几何内核（`00_契约.md` §1/§10-13 登记）：基本形状、圆弧 → 三次、贝塞尔升阶/拆分与 `κ` 常数的唯一真值。
+geom23_geom2d = { path = "../l1_geom23_geom2d" }
+# 仿射矩阵构造（`affine2d::{translation, scaling, rotation, skewing}`）与贝塞尔求值 / 紧包围盒：
+# 公式的唯一真值在数学库。
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

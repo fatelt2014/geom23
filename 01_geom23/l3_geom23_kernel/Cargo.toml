@@ -1,0 +1,20 @@
+[package]
+name = "geom23_kernel"
+description = "geom23 内核层：帧循环 / 帧内调度 / 后台任务 / 线程 / 事件 / 时间 / 统计"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 设计依据 `l3_geom23_kernel/kernel.md`（2026-12-25 裁定后）：
+#   §4 七个模块；§5 帧阶段以契约 `frame::StageKind` 八段为唯一口径；
+#   §11 依赖 L0 契约（`StageKind` / `StagePlan` / `StageTiming` / `TickReport` / `DirtySet` /
+#   `SchedulerPolicy` / `StageExecutor` / `clock::Clock`）。
+# L1 `geom23_platform` 的垂直同步 / 线程 / 时间按**契约**注入（`dyn clock::Clock`、
+# `thread::ThreadPool`），内核不直接引该 crate，故此处没有未用依赖。
+# 不依赖 `geom23_num`（未建包，2026-12-25 裁定），也不引任何上层 crate（ui / scene2d / scene3d / render）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+[package]
+name = "geom23_io"
+description = "geom23 io 层（l5）：格式注册表、格式探测、资源定位与加载、图片 / USD / 网格的进出口分派"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_image = { path = "../l1_geom23_image" }
+geom23_math = { path = "../l1_geom23_math" }
+geom23_mesh = { path = "../l1_geom23_mesh" }
+geom23_usd = { path = "../l1_geom23_usd" }
+
+[lints]
+workspace = true

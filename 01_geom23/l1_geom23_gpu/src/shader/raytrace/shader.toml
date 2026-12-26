@@ -1,0 +1,43 @@
+# 光追内核字节清单：谁生产、谁消费、ABI 真值在哪。
+#
+# 本目录是光追产品**自己的**字节仓（生成器 + 两档产物），住在产品里而不是着色器产品里：
+# 内核只为这一台渲染器服务，参数表布局也是它的私事。与 SDK、与 `03_product/shader`
+# （声明式语言与定义）都没有 Cargo 依赖——删掉这两个，本产品仍能编译。
+# 删掉本目录：产品照样编译，GPU 链路构造时拿不到字节 → 回落 CPU 累积并由面板备注写明原因。
+
+[contract]
+kind = "renderer-kernel-product"
+version = 1
+
+[generator]
+# 源：唯一生成器（纯 Python；本机没有 glslc，产物入库）
+source = "gen_v2.py"
+# 生成器只读依赖的 SDK 模块（SPIR-V 编码 / GLSL 转译）
+sdk_module = "01_sdk/l1_geom23_3d/gpu/src/shader/spirv.py"
+
+[backends.vulkan]
+file = "raytrace_v2.spv"
+format = "spirv"
+stage = "compute"
+entry = "main"
+
+[backends.gles]
+file = "raytrace_v2_gles.glsl"
+format = "glsl-es-3.00"
+stage = "fragment"
+entry = "main"
+
+[abi]
+# 参数表布局（槽位号 / 步长 / 槽位数）的真值只有一处，在渲染器侧；
+# 生成器是本文件的第一读者与镜像。改 ABI = 改这两处 + 重跑生成器。
+owner = "03_product/renderer/raytrace/render/raytrace/gpu_v2.rs"
+mirror = "gen_v2.py"
+# 当前实现状态：ABI 仍在渲染器侧，未上移到 SDK；上移后此字段改为
+# "01_sdk/l1_geom23_3d/renderer/abi.rs"，渲染器与生成器同时改指向。
+status = "in-product"
+
+# 消费者登记：谁读这些字节（改路径时同步）。
+[consumers]
+locator = "03_product/renderer/raytrace/render/shader.rs"   # 只给路径，运行时读盘
+spv = "03_product/renderer/raytrace/render/raytrace/gpu_v2.rs::spv_words"
+gles = "03_product/renderer/raytrace/render/raytrace/gpu_v2.rs::gles_source"

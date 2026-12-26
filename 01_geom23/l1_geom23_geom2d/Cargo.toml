@@ -1,0 +1,18 @@
+[package]
+name = "geom23_geom2d"
+description = "geom23 SDK 的 2D 几何内核：路径模型 / 图元 / 圆弧与样条 / 渐变档位的唯一真值（product 与格式前端共用）"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# 家族约定：只向下依赖（contracts ← 数学层 ← 几何内核）。
+# - `geom23_contracts`：`Point2D` / `PathDesc` / `Segment` / `FillRule` / `AffineTransform`；
+# - `geom23_math`：二维点算子、贝塞尔求值与紧包围盒、矩形并交、仿射矩阵构造（本库只转调）。
+# 本库**不依赖** `geom23_scene2d`：几何内核在场景层之下，向上借公式会造成依赖环。
+[dependencies]
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

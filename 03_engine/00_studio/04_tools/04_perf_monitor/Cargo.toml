@@ -1,0 +1,16 @@
+[package]
+name = "perf_monitor"
+description = "geom23 性能监视：CPU / GPU 使用率 + FPS / 帧耗时 ms（FPS 只数帧标记，不挂钩子）"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+
+# 复用 01_api_probe 的两样东西：契约 `Diagnostics` 的终端实现（ProbeSink）与打表。
+# 读数上报口全家族只有一份，工具不再自造一层读数结构。
+[dependencies]
+api_probe = { path = "../01_api_probe" }
+geom23_contracts = { path = "../../../../01_geom23/l0_geom23_contracts" }
+
+[lints.rust]
+unsafe_code = "forbid"

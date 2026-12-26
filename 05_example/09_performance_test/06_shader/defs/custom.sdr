@@ -1,0 +1,19 @@
+# geom23 着色器定义（Sdr-lite）——迁自 V2 `03_product/shader/defs/custom.sdr`
+#
+# 这一份配 `shader/geom23Custom.frag`（模板档 `"custom"`：顶点与片元都由案例写的那张骨架）。
+# 自定义档没有通道可填，公式在案例侧；这里仍然是同一套 USD 口径——它读哪几格，就在这里声明哪几格。
+#
+# 读法（V3）：引擎 `geom23_studio::stage::sdr::load_defs`（`GEOM23_SHADER_DIR` → cwd/exe 祖先下的
+# `05_example/09_performance_test/06_shader/defs` / `06_shader/defs` / `defs`）。sourceAsset 按 V3 案例路径写。
+
+id = "geom23Custom"
+sourceAsset = "05_example/09_performance_test/06_shader/shader/geom23Custom.frag"
+subIdentifier = "frag"
+
+[inputs]
+# 基色（线性）：暖紫——与中间那颗青、左边那颗砖红都拉开。
+base_color = color3f (0.46, 0.26, 0.52)
+# 自发光（线性）：暗一点的同色，**淡发光**，与中间那颗的强青发光对比。
+emissive = color3f (0.16, 0.06, 0.20)
+# 不透明度：半透（0.8），底色与自发光都还在。
+opacity = float 0.8

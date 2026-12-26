@@ -1,0 +1,17 @@
+[package]
+name = "geom23_soft"
+description = "geom23 CPU 确定性基线：tile 光栅 + 路径追踪，零第三方依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只依赖契约层与数学库（`软光栅.md` §2）。零三方：不引入 rayon / rand，
+# 并行用 std 的作用域线程，采样走 geom23_math::rng::halton（低差异序列唯一实现）
+#（`00_doc/需求与目标/02_安全性保障.md`）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

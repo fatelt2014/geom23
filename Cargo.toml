@@ -1,0 +1,97 @@
+[workspace]
+resolver = "2"
+
+# geom23_v3 全仓唯一 workspace（根就是仓库）。2026-12-26 由独立 workspace 合并成这一份；
+# `04_tools` 已整体迁入引擎 `03_engine/00_studio/04_tools`，顶层只剩 SDK / 引擎 / 案例三块。
+#
+# 删除测试照旧成立：删掉某个 product 目录（03_engine / 05_example）时把下面它那组 members 行一起删掉，
+# SDK 与其它 product 照常 fmt / clippy / test / 出图（工具随引擎一起删）。
+# 依赖方向只许向下 / product → SDK 单向：
+#   01_geom23（SDK，l0_ → l5_ 只许向下依赖） ← 03_engine（引擎，含 04_tools 终端小工具） ← 05_example（案例）
+#   小工具只读 SDK 的公开入口，SDK 永远看不见产品与工具。
+#
+# 统一 workspace 之后：
+#   - 任何目录里 `cargo run -p <包名>` / `cargo test -p <包名>` 都能用，不用切目录；
+#   - `cargo fmt --all` 会格式化**全仓**（以前在 04_tools 里跑 --all 会顺着 path 依赖扫到 01_geom23，
+#     现在这是预期行为，统一在仓库根跑）；
+#   - 构建产物统一落在仓库根 `target/`（子目录里旧的 `target/` 是迁移前的缓存，已失效，可删）。
+members = [
+    # ---- 01_geom23 · SDK（按 l0_ → l5_ 层序；新增 crate 按层序补在这里）----
+    "01_geom23/l0_geom23_contracts",
+    "01_geom23/l1_geom23_anim",
+    "01_geom23/l1_geom23_geom2d",
+    "01_geom23/l1_geom23_gpu",
+    "01_geom23/l1_geom23_image",
+    "01_geom23/l1_geom23_math",
+    "01_geom23/l1_geom23_mesh",
+    "01_geom23/l1_geom23_platform",
+    "01_geom23/l1_geom23_render",
+    "01_geom23/l1_geom23_soft",
+    "01_geom23/l1_geom23_svg",
+    "01_geom23/l1_geom23_text",
+    "01_geom23/l1_geom23_usd",
+    "01_geom23/l2_geom23_scene2d",
+    "01_geom23/l2_geom23_scene3d",
+    "01_geom23/l2_geom23_ui",
+    "01_geom23/l3_geom23_editor",
+    "01_geom23/l3_geom23_kernel",
+    "01_geom23/l3_geom23_ui_scene",
+    "01_geom23/l4_geom23_2d",
+    "01_geom23/l4_geom23_3d",
+    "01_geom23/l4_geom23_plot",
+    "01_geom23/l4_geom23_viz",
+    "01_geom23/l5_geom23_io",
+    # ---- 03_engine · 引擎（product 侧首个落地的交付物）----
+    "03_engine/00_studio",
+    # ---- 03_engine/00_studio/04_tools · 引擎自带终端小工具（随引擎删，不反向依赖引擎）----
+    "03_engine/00_studio/04_tools/01_api_probe",
+    "03_engine/00_studio/04_tools/02_api_bench",
+    "03_engine/00_studio/04_tools/03_coverage",
+    "03_engine/00_studio/04_tools/04_perf_monitor",
+    "03_engine/00_studio/04_tools/05_step_log",
+    "03_engine/00_studio/04_tools/06_math_perf",
+    # ---- 05_example · 案例（product 侧的应用，声明式；每个案例一个独立 crate）----
+    "05_example/02_3D/01_model_editor",
+    "05_example/03_charts/01_charts",
+    "05_example/03_charts/02_viz",
+    "05_example/09_performance_test/01_animation",
+    "05_example/09_performance_test/02_import_model",
+    "05_example/09_performance_test/06_shader",
+    "05_example/09_performance_test/10_graphic_2d",
+    "05_example/09_performance_test/21_ui_components",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.dependencies]
+# product 侧只吃 SDK 的公开入口，不越过层级直接引用更底层的实现。
+# 只列当前成员真用到的包（未用到的 workspace 依赖会报 `unused_workspace_dependencies` 警告）；
+# 将来新建成员要用别的 SDK 包，按同样写法（`{ path = "01_geom23/lX_.." }`）补进来。
+# 平台层 `l1_geom23_platform` 与 GPU 内核 `l1_geom23_gpu` 例外：手写 FFI，
+# 各自 Cargo.toml 显式重写 unsafe_code = "deny"（并收窄 allow 到 FFI/后端模块）。
+geom23_anim = { path = "01_geom23/l1_geom23_anim" }
+geom23_contracts = { path = "01_geom23/l0_geom23_contracts" }
+geom23_editor = { path = "01_geom23/l3_geom23_editor" }
+geom23_geom2d = { path = "01_geom23/l1_geom23_geom2d" }
+geom23_gpu = { path = "01_geom23/l1_geom23_gpu" }
+geom23_image = { path = "01_geom23/l1_geom23_image" }
+geom23_io = { path = "01_geom23/l5_geom23_io" }
+geom23_kernel = { path = "01_geom23/l3_geom23_kernel" }
+geom23_math = { path = "01_geom23/l1_geom23_math" }
+geom23_mesh = { path = "01_geom23/l1_geom23_mesh" }
+geom23_platform = { path = "01_geom23/l1_geom23_platform" }
+geom23_plot = { path = "01_geom23/l4_geom23_plot" }
+geom23_render = { path = "01_geom23/l1_geom23_render" }
+geom23_scene2d = { path = "01_geom23/l2_geom23_scene2d" }
+geom23_scene3d = { path = "01_geom23/l2_geom23_scene3d" }
+geom23_soft = { path = "01_geom23/l1_geom23_soft" }
+geom23_text = { path = "01_geom23/l1_geom23_text" }
+geom23_ui = { path = "01_geom23/l2_geom23_ui" }
+geom23_usd = { path = "01_geom23/l1_geom23_usd" }

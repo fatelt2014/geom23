@@ -1,0 +1,16 @@
+[package]
+name = "geom23_image"
+description = "geom23 图像与色彩层：像素模型 / 色彩管理 / 混合 / 调整 / 滤镜 / 重采样，零第三方依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只依赖契约层与数学库（`图像.md` §2）；不引入 image / lcms2 / rayon 之类第三方 crate
+#（`00_doc/需求与目标/02_安全性保障.md` 的零三方底线）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

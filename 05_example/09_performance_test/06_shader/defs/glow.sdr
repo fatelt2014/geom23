@@ -1,0 +1,45 @@
+# geom23 着色器定义（Sdr-lite）——迁自 V2 `03_product/shader/defs/glow.sdr`
+#
+# 一份定义 = 一个 info:id 的输入表与缺省值。材质在层里只写 id（`uniform token info:id`），
+# 参数缺省值全部来自这里；节点图、贴图、通道、数学运算将来按 `[graph]` 段往下长在这份文件里，
+# 渲染器只认它声明过的输入名，不认识的不猜语义。
+#
+# 读法（V3）：引擎 `geom23_studio::stage::sdr::load_defs`（`GEOM23_SHADER_DIR` → cwd/exe 祖先下的
+# `05_example/09_performance_test/06_shader/defs` / `06_shader/defs` / `defs`）。sourceAsset 按 V3 案例路径写。
+
+id = "geom23Glow"
+sourceAsset = "05_example/09_performance_test/06_shader/shader/geom23Glow.frag"
+subIdentifier = "frag"
+
+[inputs]
+# 基色（线性）：暗青，只负责接住光；画面亮度主要来自自发光。
+base_color = color3f (0.04, 0.35, 0.45)
+# 自发光色（线性）：青。非黑即按 strength 1 计（USD `emissiveColor × emissiveStrength` 的口径）。
+emissive = color3f (0, 0.45, 0.58)
+# 不透明度：0.5 = 看得见背后，又不至于看不见前面。
+opacity = float 0.5
+# 电介质、有一层薄高光（被 metal_rough_map 逐像素覆写）。
+metallic = float 0
+roughness = float 0.25
+# 清漆层与不透明度阈值（被 clearcoat_map / opacity_map 的 G 道覆写，这里写缺省兜底）。
+clearcoat = float 0.5
+clearcoatRoughness = float 0.08
+opacityThreshold = float 0.05
+# 折射率（常量兜底；ior_map 存在时逐像素覆盖。介质 F0 = ((ior−1)/(ior+1))²，1.45 → ≈ 0.034）。
+ior = float 1.45
+
+# 多通道贴图（按 UsdPreviewSurface 槽位口径；颜色图 sRGB、数据图 raw）：
+# 基础色 / 自发光 / 法线 / 金属度+粗糙度打包（r=metallic,g=roughness）/ 遮蔽 / 清漆打包（r=clearcoat,g=clearcoatRoughness）
+# / 不透明度打包（r=opacity,g=opacityThreshold）/ 镜面色（金属工作流下仅登记，不参与着色）
+# / 折射率（8 位 PNG 编码：R = (ior − 1) / 3，线性映射 1..4，读盘解码回绝对 ior）
+# / 置换（RGB 编码向量，解码 (c−1)·2，局部空间米；这里 z 起伏 ±0.02 m）。
+base_color_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_base.png"
+emissive_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_emissive.png"
+normal_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_normal.png"
+metal_rough_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_metal_rough.png"
+occlusion_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_occlusion.png"
+clearcoat_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_clearcoat.png"
+opacity_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_opacity.png"
+specular_color_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_specular.png"
+ior_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_ior.png"
+displacement_map = asset "05_example/09_performance_test/06_shader/07_assets/glow_displacement.png"

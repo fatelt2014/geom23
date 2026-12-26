@@ -1,0 +1,19 @@
+[package]
+name = "math_perf"
+description = "geom23 数学库性能指标测试：百万面渲染负载的耗时 / 有效带宽 / 分配次数 / 浮点误差 / rsqrt 基线 / 多核加速比，带合格线判定"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+
+# 复用两样现成东西：契约 Diagnostics 的终端实现（ProbeSink）与中文宽度排版（api_probe::width）；
+# 被测对象只读 SDK 公开入口 geom23_math。零第三方依赖。
+[dependencies]
+api_probe = { path = "../01_api_probe" }
+geom23_contracts = { path = "../../../../01_geom23/l0_geom23_contracts" }
+geom23_math = { path = "../../../../01_geom23/l1_geom23_math" }
+
+# 只有 01_core/01_alloc.rs 为了全局分配计数器写 `unsafe impl GlobalAlloc`（文件内局部 allow）；
+# 其余文件照旧零 unsafe。workspace 的 forbid 不能被局部 allow 覆盖，所以这里降到 deny。
+[lints.rust]
+unsafe_code = "deny"

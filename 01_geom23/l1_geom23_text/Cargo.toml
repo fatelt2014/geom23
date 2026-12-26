@@ -1,0 +1,23 @@
+[package]
+name = "geom23_text"
+description = "geom23 文字层：字体表 / 字形整形 / 双向 / 换行 / 段落排版 / 轮廓 / 度量，零第三方依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只依赖契约层（`文本.md` §9）；`geom23_num` 在 workspace 里还不存在，
+# `geom23_math` 本期没有调用点（排版是逐字形推进量累加，不用线代与数组核），
+# 故不声明空依赖，见 lib.rs 的交接提醒第 1、2 条。
+# 零第三方：字体解析与整形库的绑定留到一期再接（§9 只允许绑在本 crate 的
+# font / shaping 内部，对外不暴露库类型），骨架期不引 ttf-parser / harfbuzz 之类。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+
+[features]
+# 测试夹具：在内存里拼一个最小 TrueType 字体（见 `src/09_tests_support.rs`），
+# 供本 crate 单测与下游（scene2d / svg）的集成测试共用；默认关闭，不进生产构建。
+test-fonts = []
+
+[lints]
+workspace = true

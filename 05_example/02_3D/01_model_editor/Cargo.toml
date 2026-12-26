@@ -1,0 +1,22 @@
+[package]
+name = "geom23-example-model-editor"
+description = "三维模型编辑器案例（05_example/02_3D/01_model_editor）：案例侧只写声明（main 启动链 / shell 壳 / stage 舞台），实现全在引擎 geom23_studio（03_engine/00_studio，只依赖 01_geom23）；真窗口开三维视口，左侧 240 pt 按钮面板切换 物体模式（点选实体 + Blender 口径把手 移动 / 旋转 / 缩放）与 编辑模式（点 / 线 / 面 选择，选择 / 移动 / 旋转 / 缩放 工具，挤出 / 内插 / 倒角 / 细分 / 删除 操作，撤销 / 重做）。"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# 案例侧只依赖引擎 `geom23_studio`（`03_engine/00_studio`）；引擎只依赖 01_geom23 SDK。
+[dependencies]
+geom23_studio = { path = "../../../03_engine/00_studio" }
+
+[lints]
+workspace = true
+
+[lib]
+name = "geom23_example_model_editor"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-example-model-editor"
+path = "src/main.rs"

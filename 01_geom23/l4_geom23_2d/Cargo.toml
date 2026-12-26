@@ -1,0 +1,22 @@
+[package]
+name = "geom23_2d"
+description = "geom23 2D 编辑层：document / layer / tool / pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# `2d.md` §4.2 的依赖表：L0 契约 / 数学 / 数值，L1 image / text / svg，
+# L2 scene2d / ui，L3 kernel / ui_scene / editor。
+# 已声明的是真有调用点的四个：contracts（`FormatId` / `Rect2D` / `BlendMode`）、
+# image（导出取 `ImageBuffer`）、svg（`open_svg` 解析）、scene2d（场景与合成）。
+# 其余按文档列入期次，等接通时再加，免得先挂一堆空依赖（与 `l2_geom23_scene3d` 一致）。
+# `geom23_num` 在 workspace 里还不存在；`geom23_editor` 目前是空壳（定位待定）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_image = { path = "../l1_geom23_image" }
+geom23_svg = { path = "../l1_geom23_svg" }
+geom23_scene2d = { path = "../l2_geom23_scene2d" }
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "geom23_plot"
+description = "geom23 图表层（l4）：自带比例尺 / 刻度 / 系列 / 图表装配，SVG 经 geom23_svg 写出（绘制由 2d 出图）"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+geom23_svg = { path = "../l1_geom23_svg" }
+geom23_text = { path = "../l1_geom23_text" }
+
+[lints]
+workspace = true

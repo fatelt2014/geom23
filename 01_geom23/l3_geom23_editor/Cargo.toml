@@ -1,0 +1,18 @@
+[package]
+name = "geom23_editor"
+description = "geom23 编辑器层：选择集 / 当前工具 / 命令栈 / 同步 / 上下文 / 默认值（按 编辑.md §15 期次铺）"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# `编辑.md` §11：本层不依赖 kernel / ui / scene2d / scene3d / ui_scene / mesh，
+# 也不依赖 L4、L5；上层调用本层，本层只通过契约类型认识它们。
+# `geom23_geom2d` 是更底层的 2D 几何内核（只吃 contracts / math），叠加树用它提供的
+# 8 个把手锚点（`handle::anchors` / `Handle`），不反向依赖场景层。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_geom2d = { path = "../l1_geom23_geom2d" }
+
+[lints]
+workspace = true

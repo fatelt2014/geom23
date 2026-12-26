@@ -1,0 +1,15 @@
+[package]
+name = "geom23_contracts"
+description = "geom23 契约层：trait + 跨 crate 交换数据 + 不透明句柄，零家族依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 零三方依赖：错误类型手写 Display + impl Error（见 src/01_foundation/01_error.rs）。
+# 曾用 thiserror，它经派生宏把 syn / proc-macro2 / quote / unicode-ident
+# 一并带进所有下游 product，与 02_安全性保障.md 的零三方底线冲突。
+
+[lints]
+workspace = true

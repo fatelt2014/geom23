@@ -1,0 +1,17 @@
+[package]
+name = "geom23_render"
+description = "geom23 渲染后端层：后端协商 / RenderGraph / 资源管理 / 2D+3D 管线 / 光追核心 / 上屏，零第三方依赖"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# 只依赖契约层与共享数学内核：后端能力只用 `SurfaceCaps` 快照表达，Vulkan / Metal / GLES / Hydra / rayon
+# 的类型一律不出现在签名里（`00_doc/需求与目标/02_安全性保障.md`、`00_doc/00_契约.md` §10-10）；
+# 矩形交并与 sRGB 传递函数走 `geom23_math`（全仓唯一真值）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_math = { path = "../l1_geom23_math" }
+
+[lints]
+workspace = true

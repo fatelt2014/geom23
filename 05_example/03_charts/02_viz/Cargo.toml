@@ -1,0 +1,23 @@
+[package]
+name = "geom23-example-viz"
+description = "最复杂 viz 案例（05_example/03_charts/02_viz，需求见 viz最复杂案例.md）：案例 1~6 为六个单坐标区小图（多条曲线 / 散点与拟合线 / 柱状 / 阶梯与面积 / 对数与双纵轴 / 三维曲线），案例 7 为 2×3 六坐标区综合图（overview / row1 / row2 / large 四个视图，large 为 20 条曲线 × 10000 个点）；支持滚轮缩放、拖动平移、点击图例显隐、悬停读数、三维拖动旋转与 E 导出。案例侧只写声明（数据 + 图表配置），引擎 / 光栅化 / 交互 / 导出全在 geom23_studio::charts。"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+# 案例侧只依赖引擎 `geom23_studio`（`03_engine/00_studio`，含数据绘图运行时与 `geom23_plot` 声明类型再导出）；
+# 引擎依赖 01_geom23 SDK，含数据可视化层 `geom23_viz`。案例不直接吃 SDK、不碰窗口 / 像素 / 文件系统。
+[dependencies]
+geom23_studio = { path = "../../../03_engine/00_studio" }
+
+[lints]
+workspace = true
+
+[lib]
+name = "geom23_example_viz"
+path = "src/lib.rs"
+
+[[bin]]
+name = "geom23-example-viz"
+path = "src/main.rs"

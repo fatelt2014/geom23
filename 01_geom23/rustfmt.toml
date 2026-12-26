@@ -1,0 +1,8 @@
+# 家族约定：`lib.rs` 里的 `#[path]` 声明必须保持 00_ → 08_ 的序号顺序，
+# 因此关闭 rustfmt 的模块重排（默认 true 会按字母序打乱序号）。
+reorder_modules = false
+
+# 与鸿蒙/Rust 生态一致的常规项
+edition = "2021"
+max_width = 100
+use_field_init_shorthand = true

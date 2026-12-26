@@ -1,0 +1,22 @@
+[package]
+name = "geom23_3d"
+description = "geom23 3D 编辑层：document / object / tool / pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# `2d.md` §5.2 的依赖表：L0 契约 / 数学 / 数值，L1 usd / mesh / anim，
+# L2 scene3d / ui，L3 kernel / ui_scene / editor。
+# 已声明的是真有调用点的四个：contracts（`Mesh` / `Quat` / `CameraParams` / `FormatId`）、
+# mesh（原始体、建模工具、雕刻、`Selection`）、usd（`SdfPath`）、scene3d（场景树与拾取）。
+# 其余按文档列入期次，等接通时再加，免得先挂一堆空依赖（与 `l2_geom23_scene3d` 一致）。
+# `geom23_num` 在 workspace 里还不存在；`geom23_editor` 目前是空壳（定位待定）。
+geom23_contracts = { path = "../l0_geom23_contracts" }
+geom23_mesh = { path = "../l1_geom23_mesh" }
+geom23_scene3d = { path = "../l2_geom23_scene3d" }
+geom23_usd = { path = "../l1_geom23_usd" }
+
+[lints]
+workspace = true
