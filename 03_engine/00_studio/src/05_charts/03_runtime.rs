@@ -3,8 +3,10 @@
 //! 数据绘图运行时：把 [`ChartShow`] 声明跑成一扇可交互窗口。
 //!
 //! 每帧：消息泵 → 抽干输入（`1..=9` / `[` `]` 切案例；`空格` / `←` `→` 轮换当前案例视图；`E` 导出当前 SVG；
-//! `Esc` 关窗；指针位置留给读数）→ 取客户区物理像素尺寸 → 图表按客户区 `render_sized`（尺寸 / 案例 / 视图
-//! 变了才重排重画）→ 底部 28 px 状态条 → 启用读数的视图叠加「引导线 + 圆点 + `(x, y)`」→ `PresentBridge`
+//! `Esc` 关窗；滚轮以指针为锚缩放当前二维面板；按住拖动平移当前二维面板；点击图例色块显示 / 隐藏曲线；
+//! 三维曲线面板按住拖动旋转；指针位置留给读数）→ 取客户区物理像素尺寸（最小化 0 尺寸时跳帧让出 CPU）→
+//! 图表按客户区 `render_sized`（尺寸 / 案例 / 视图 / 交互状态变了才重排重画；缩放 / 平移 / 图例显隐只改
+//! 声明副本，原声明不变）→ 底部 28 px 状态条 → 启用读数的视图叠加「引导线 + 圆点 + `(x, y)`」→ `PresentBridge`
 //! 上屏；`GEOM23_FRAMES` 到数 / `Esc` / 窗口 × 退出，`GEOM23_SNAPSHOT` 落最后一帧 PNG。
 //!
 //! 声明 `.export(目录)` 时开窗后把全部视图导出成 SVG（`Chart::to_svg`，落盘走 `SandboxFs`）。
@@ -317,7 +319,7 @@ impl ChartsRuntime {
             list
         );
         println!(
-            "  交互：1-9 / [ ] 切换案例；空格 或 ← → 轮换当前案例视图；鼠标悬停读数（启用读数的视图）；综合图三维面板按住拖动旋转；E 导出当前视图（SVG，综合图另加 PNG）；Esc 或 × 退出（GEOM23_FRAMES=N 画满 N 帧自动关窗）"
+            "  交互：1-9 / [ ] 切换案例；空格 或 ← → 轮换视图；滚轮缩放当前坐标区；拖动平移当前坐标区；点击图例显示/隐藏曲线；鼠标悬停读数；三维面板按住拖动旋转；E 导出当前视图（SVG，综合图另加 PNG）；Esc 或 × 退出（GEOM23_FRAMES=N 画满 N 帧自动关窗）"
         );
         if let Some(directory) = runtime.export_dir.clone() {
             let count = export_show(
@@ -354,6 +356,25 @@ impl ChartsRuntime {
         self.height = height;
         self.scale = scale;
         emit_step("charts.pump", mark.elapsed().as_secs_f64() * 1e3);
+        // 窗口最小化（extent 归零 → 1×1）或销毁过程中（pump 已返回 Quit）：不能按 1×1 重排图表
+        // （综合图会因格宽 ≤ 0 报错）；销毁时直接收尾（落快照 / 摘要），最小化时跳过本帧。
+        if width <= 1 || height <= 1 {
+            if self.close {
+                self.finish();
+                return Ok(true);
+            }
+            // 最小化：跳过本帧渲染，但照常计帧并小睡让出 CPU（否则空转，且 GEOM23_FRAMES 永远到不了）。
+            self.tick_index += 1;
+            let close = self
+                .frame_limit
+                .is_some_and(|limit| self.tick_index >= limit);
+            if close {
+                self.finish();
+            } else {
+                std::thread::sleep(std::time::Duration::from_millis(16));
+            }
+            return Ok(close);
+        }
 
         let mark = Instant::now();
         let mut export_requested = false;
